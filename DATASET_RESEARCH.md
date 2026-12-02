@@ -1,3 +1,7 @@
+> **Owner decision update — 2026-12-02:** MIO-TCD Localization has replaced BDD100K as the active dataset for ML Project 2. The BDD100K research below is retained as historical research only and is no longer the active training plan. The current Kaggle notebook references `jimenavargasvega/mio-tcd-localization-para-entrenar` and reads `gt_train.csv` using the fields `image_id`, `class`, `xmin`, `ymin`, `xmax`, `ymax`. The actual class taxonomy, mapping to the project's four vehicle classes, train/validation/test split semantics, annotation quality and license terms have not yet been verified. Do not use the BDD100K mapping or license assumptions for MIO-TCD.
+
+---
+
 # P5 — Dataset Research
 
 | Field | Value |
