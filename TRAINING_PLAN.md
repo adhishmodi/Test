@@ -1,3 +1,13 @@
+## Owner decision update — 2026-12-02
+
+The owner has changed the active dataset from BDD100K to **MIO-TCD Localization**. This supersedes the BDD100K dataset choice in the original plan. The checked-in Kaggle notebook points to the Kaggle dataset `jimenavargasvega/mio-tcd-localization-para-entrenar` and reads `gt_train.csv` as six fields: `image_id`, `class`, `xmin`, `ymin`, `xmax`, `ymax`. The actual class values, category mapping to the project's vehicle classes, annotation quality, split policy and dataset license still require verification in the Kaggle runtime before training.
+
+YOLOX-S remains the documented initial detector candidate, but its data conversion and training configuration must be validated against MIO-TCD rather than assumed to work unchanged from the BDD100K plan. No model training or evaluation has been completed yet.
+
+The Kaggle artifact exporter is documented in `kaggle/README.md`. It records actual evaluator metrics and object-level prediction matches; it does not calculate or fabricate AP/mAP.
+
+---
+
 # P5 — Training Plan
 
 | Field | Value |
