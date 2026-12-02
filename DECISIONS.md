@@ -222,3 +222,23 @@ The project owner confirmed:
 These decisions approve the research direction and documentation only. Dataset validation, checkpoint/package license verification, Colab compatibility testing and pilot benchmarking remain outstanding.
 
 **P5 status:** Dataset and initial detector baseline decisions approved. No dataset download, dependency installation, model training, application implementation, PR merge or deployment is authorized by this record.
+
+
+## ADR-025 — Replace the active training dataset with MIO-TCD Localization
+
+- **Status:** Owner-approved dataset change; readiness validation pending
+- **Decision date:** 2026-12-02
+- **Decision:** Use MIO-TCD Localization as the active dataset for ML Project 2, replacing BDD100K.
+- **Evidence currently inspected:** The Kaggle notebook references the dataset jimenavargasvega/mio-tcd-localization-para-entrenar, a MIO-TCD-Localization directory and a gt_train.csv reader with fields image_id, class, xmin, ymin, xmax, ymax.
+- **Not yet verified:** Dataset license and usage terms, exact class taxonomy and counts, mapping to project classes, annotation coordinate semantics, split definitions, image integrity and dataset readiness.
+- **Consequences:** BDD100K-specific class mappings, licensing assumptions and split rules are historical and must not be reused for MIO-TCD. Revalidate the YOLOX-S candidate and its data conversion against MIO-TCD before training. Do not claim training/evaluation completion until real logs and metrics exist.
+- **Follow-up:** Complete MIO-TCD readiness and annotation-validation work before the first training run.
+
+## ADR-026 — Standardize Kaggle experiment artifacts
+
+- **Status:** Owner-approved implementation
+- **Decision date:** 2026-12-02
+- **Decision:** Each completed Kaggle experiment is stored under experiments/kaggle_runs/run_NNN/ with metrics.json, training_history.csv, classification_report.txt, confusion_matrix.png, training_curves.png, predictions.csv, training.log and sync_manifest.json.
+- **Rationale:** Keep experiment outputs structured, comparable and discoverable in GitHub.
+- **Consequences:** The notebook must supply actual measured metrics, training history and object-level evaluation results. Detection matching uses IoU and records unmatched ground-truth objects/predictions as background FN/FP entries. The class report/confusion matrix are diagnostics and do not replace AP/mAP. The sync helper allocates sequential run IDs; run uploads must be serialized to avoid ID races.
+- **Safety:** Do not upload datasets, raw media, model weights, checkpoints, archives, credentials or caches.
