@@ -1,3 +1,7 @@
+> **Dataset change notice — 2026-12-02:** The owner has replaced BDD100K with MIO-TCD Localization as the active dataset. YOLOX-S remains the initial detector candidate, but the baseline training recipe, class mapping, annotation converter, checkpoint compatibility and evaluation procedure must be revalidated against MIO-TCD. BDD100K-specific statements below are historical and must not be treated as current dataset assumptions. No MIO-TCD training results are available yet.
+
+---
+
 # P5 — Model Baseline
 
 | Field | Value |
