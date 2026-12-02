@@ -1,3 +1,7 @@
+> **Superseded dataset notice — 2026-12-02:** This readiness record covers BDD100K and is no longer the active dataset-readiness baseline. The owner selected MIO-TCD Localization instead. MIO-TCD readiness is still pending: verify the source license/terms, exact class names and counts, annotation format and coordinate convention, image references, split definitions, missing/corrupt files and the mapping to the project's vehicle categories. The current notebook's `gt_train.csv` reader expects `image_id`, `class`, `xmin`, `ymin`, `xmax`, `ymax`; this is only the notebook's assumed column interpretation, not yet a completed validation result. Do not apply the BDD100K class mapping or license record to MIO-TCD.
+
+---
+
 # P5.1 — Dataset Readiness and Licensing Record
 
 | Field | Value |
