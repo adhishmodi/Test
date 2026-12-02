@@ -81,7 +81,10 @@ def main() -> None:
 
     run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_UTC")
     max_bytes = args.max_mb * 1024 * 1024
-    files = sorted(p for p in source_dir.rglob("*") if p.is_file())
+    files = sorted(
+        p for p in source_dir.rglob("*")
+        if p.is_file() and p.name != "sync_manifest.json"
+    )
 
     session = requests.Session()
     session.headers.update({
