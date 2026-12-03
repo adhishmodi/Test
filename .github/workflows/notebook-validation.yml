@@ -1,0 +1,45 @@
+name: Validate Colab notebooks
+
+on:
+  pull_request:
+    paths:
+      - "notebooks/colab/**"
+      - ".github/workflows/notebook-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/colab/**"
+      - ".github/workflows/notebook-validation.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install notebook validator
+        run: python -m pip install nbformat
+      - name: Validate notebook JSON and Python cell syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import ast
+          import nbformat
+
+          notebooks = sorted(Path("notebooks/colab").glob("*.ipynb"))
+          if not notebooks:
+              raise SystemExit("No Colab notebooks found.")
+
+          for path in notebooks:
+              notebook = nbformat.read(path, as_version=4)
+              nbformat.validate(notebook)
+              for index, cell in enumerate(notebook.cells):
+                  if cell.cell_type == "code":
+                      source = cell.source
+                      if source.lstrip().startswith(("!", "%")):
+                          raise SystemExit(f"{path}: cell {index} contains an unsupported shell/IPython magic.")
+                      ast.parse(source, filename=f"{path}:cell-{index}")
+              print(f"PASS: {path}")
+          PY
