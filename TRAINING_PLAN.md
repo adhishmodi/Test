@@ -29,7 +29,7 @@ Colab runtimes are temporary. After a runtime reset, download the dataset again.
 | Notebook | Purpose | Status |
 |---|---|---|
 | [01 — MIO-TCD dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Download from Kaggle, inspect data/annotations, validate image references and sampled boxes, render samples, export report | Executed; results reviewed |
-| [02 — Annotation preprocessing](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Approved class mapping, full bounds validation, annotation conversion, reproducible split manifests, visual checks | Planned; blocked on owner decisions and source verification |
+| [02 — MIO-TCD source audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Inventory source files and run full image-reference/decode/bounds audit | Implemented; awaiting Colab execution |
 | 03 — Detector environment and smoke test | Verify candidate model code, checkpoint provenance, dependencies and one-batch execution | Blocked on P5.3 and model review |
 | 04 — Baseline training and evaluation | Train, evaluate and export real experiment artifacts | Blocked on successful pilot |
 
@@ -53,15 +53,11 @@ This is not a full-corpus coordinate-bounds audit. Sampled image dimensions incl
 The approved decisions and implementation sequence are in [P5_3_ANNOTATION_PREPROCESSING_PLAN.md](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
 
 Planned work:
-- Verify source documentation and coordinate semantics.
-- Complete the annotation-to-image dimension join and bounds checks.
-- Preserve all original labels and annotation rows in an immutable source view.
-- Apply only the owner-approved source-to-project class mapping.
-- Quarantine/report malformed boxes; never silently repair them.
-- Convert coordinates to the selected detector format with unit tests.
-- Resolve official source splits and leakage risks before creating manifests.
-- Create deterministic manifests and record seeds, source checksums and mapping version.
-- Render converted labels and compare them against source overlays.
+- Complete and review the full annotation-to-image dimension/decode/bounds audit.
+- Inspect all metadata for official split and camera/sequence grouping.
+- Implement conversion using the approved four-class mapping, with explicit invalid/ignored accounting.
+- Generate deterministic internal manifests under the documented leakage limitation.
+- Render source/converted overlays and review visual QA.
 - Keep source data and full-dataset derived labels outside Git.
 
 P5.3 is a data-preparation task only. It does not train a detector or claim model performance.
