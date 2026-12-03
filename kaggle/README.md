@@ -1,80 +1,54 @@
-# Kaggle experiment artifacts and GitHub synchronization
+# Experiment artifact exporter and synchronization
 
-This workflow records each completed ML Project 2 training/evaluation run and
-uploads the selected artifacts to GitHub.
+The exporter in this directory is framework-independent and can be called from a Kaggle or Colab runtime once a real training/evaluation pipeline exists. The current P5 workflow uses **Kaggle as the dataset host and Google Colab as the execution environment**.
 
-## 1. Repository structure
+## 1. Colab execution workflow
 
-```text
-experiments/kaggle_runs/
-├── run_001/
-│   ├── metrics.json
-│   ├── training_history.csv
-│   ├── classification_report.txt
-│   ├── confusion_matrix.png
-│   ├── training_curves.png
-│   ├── predictions.csv
-│   ├── training.log
-│   └── sync_manifest.json
-└── run_002/
-    └── ...
-```
+1. Open the training/validation notebook from its GitHub **Open in Colab** badge.
+2. Read credentials from Colab Secrets; never hardcode or print tokens.
+3. Clone the repository into the Colab runtime (the notebook should pin the intended branch/commit).
+4. Run training/evaluation and write artifacts to a runtime output directory.
+5. Use the exporter only when actual metrics, training history and evaluated predictions exist.
+6. Synchronize curated artifacts only after the Colab integration is tested.
 
-The uploader finds the highest existing `run_NNN` folder on the target branch
-and allocates the next number. Run only one synchronization at a time; two
-simultaneous uploads could select the same next ID.
+The existing `sync_results.py` was initially implemented for Kaggle and currently writes to `experiments/kaggle_runs/run_NNN/`. Its default path and run naming are retained for backward compatibility. **Do not call it from Colab unchanged** until its token retrieval, remote destination and runtime behavior have been adapted and tested.
 
-## 2. Artifact meaning
+## 2. Standard experiment artifacts
 
-| File | Contents |
-|---|---|
-| `metrics.json` | Measured detection metrics, class map, run metadata and UTC timestamp |
-| `training_history.csv` | Actual epoch/step metrics from the training loop |
-| `classification_report.txt` | Class precision, recall, F1 and support after IoU object matching |
-| `confusion_matrix.png` | Object-level confusion matrix, including background for unmatched objects |
-| `training_curves.png` | Numeric training/validation history columns plotted over epochs/steps |
-| `predictions.csv` | Matched objects, false positives and false negatives |
-| `training.log` | Training and exporter log messages |
-| `sync_manifest.json` | Files uploaded and skipped by the synchronization script |
+A completed training/evaluation run may contain:
+- `metrics.json`: actual measured detector metrics, class map and run metadata.
+- `training_history.csv`: actual per-epoch/step metrics.
+- `classification_report.txt`: object-level diagnostic report after IoU matching.
+- `confusion_matrix.png`: diagnostic matrix including background for unmatched objects.
+- `training_curves.png`: numeric training/validation history.
+- `predictions.csv`: matched objects, false positives and false negatives.
+- `training.log`: actual training and exporter messages.
+- `sync_manifest.json`: files uploaded/skipped by synchronization.
 
-The class report and confusion matrix are diagnostics after box matching, not
-AP/mAP. Pass actual AP/mAP and other detector metrics from the model evaluator
-into `metrics.json`; the exporter never fabricates measurements.
+The object-level report and confusion matrix are diagnostics, not detector AP/mAP. The real detector evaluator must supply AP/mAP. The exporter does not fabricate measurements.
 
-## 3. Notebook integration contract
+## 3. Exporter integration contract
 
-The checked-in notebook currently inspects the MIO-TCD Localization dataset and
-tests repository synchronization; it does not yet contain a model-training or
-evaluation loop. Once that pipeline exists, it must provide:
+Training/evaluation code must provide:
+- `class_names`: mapping of model class ID to approved display name.
+- `evaluation_metrics`: measured metrics from the detector evaluator, including AP/mAP where supported.
+- `training_history`: non-empty list of actual per-epoch/step metric dictionaries.
+- `evaluation_samples`: per-image ground-truth and prediction objects with `class_id` and `bbox` in `[x_min, y_min, x_max, y_max]` format. Predictions may include `score`.
 
-- `class_names`: mapping of model class ID to display name.
-- `evaluation_metrics`: measured detector metrics from the evaluator.
-- `training_history`: list of per-epoch/step dictionaries, such as
-  `{"epoch": 1, "train_loss": 2.1, "val_loss": 2.4}`.
-- `evaluation_samples`: per-image records containing `image_id`,
-  `ground_truth` and `predictions`. Each object has `class_id` and
-  `bbox` in `[x_min, y_min, x_max, y_max]` format. Predictions may also
-  contain `score`.
-
-Call the helper after training/evaluation:
+Example:
 
 ```python
 from pathlib import Path
 import sys
 
-PROJECT_DIR = Path("/kaggle/working/Test")
-OUTPUT_DIR = PROJECT_DIR / "kaggle_outputs"
+PROJECT_DIR = Path("/content/Test")  # Colab clone location; adjust only if your notebook uses another path.
+OUTPUT_DIR = Path("/content/experiment_outputs")
 sys.path.insert(0, str(PROJECT_DIR / "kaggle"))
 
-from experiment_logger import (
-    configure_training_logger,
-    match_dataset_detections,
-    save_experiment_artifacts,
-)
+from experiment_logger import configure_training_logger, match_dataset_detections, save_experiment_artifacts
 
-# Initialize this before the training loop to capture its log messages.
 logger = configure_training_logger(OUTPUT_DIR)
-# Inside the training loop, use logger.info(...) for epoch summaries.
+# Call logger.info(...) from the actual training loop.
 
 prediction_rows = match_dataset_detections(
     evaluation_samples, class_names=class_names, iou_threshold=0.5
@@ -85,64 +59,19 @@ save_experiment_artifacts(
     training_history=training_history,
     prediction_rows=prediction_rows,
     class_names=class_names,
-    run_metadata={
-        "dataset": "MIO-TCD Localization",
-        # Record actual model/version, seed, image size, split and runtime here.
-    },
+    run_metadata={"dataset": "MIO-TCD Localization", "code_commit": "<actual commit SHA>"},
 )
 ```
 
-The matcher uses greedy, class-agnostic IoU matching. Wrong-class matches become
-off-diagonal confusion-matrix entries; unmatched ground-truth objects are false
-negatives and unmatched predictions are false positives. This is a diagnostic
-class-assignment report, not a replacement for the detector's AP/mAP evaluator.
+## 4. Security and reproducibility
 
-## 4. Upload from Kaggle
+- Keep Kaggle and GitHub credentials in Colab Secrets.
+- Never embed tokens in notebook source, command output, logs or artifacts.
+- Do not upload datasets, raw images, labels, model weights, checkpoints, archives or caches.
+- Record the dataset source/license, approved class mapping, split-manifest checksum, random seed, code commit, model/checkpoint provenance and runtime details.
+- Serialize run synchronization; sequential run allocation can race if multiple uploads happen simultaneously.
+- Test Colab upload integration and GitHub destination before using it for a real run.
 
-After the exporter has generated the artifacts:
+## 5. Current boundary
 
-```python
-from kaggle_secrets import UserSecretsClient
-import os
-import subprocess
-import sys
-
-PROJECT_DIR = "/kaggle/working/Test"
-OUTPUT_DIR = f"{PROJECT_DIR}/kaggle_outputs"
-os.environ["GITHUB_TOKEN"] = UserSecretsClient().get_secret("GITHUB_TOKEN")
-
-subprocess.run(
-    [
-        sys.executable,
-        f"{PROJECT_DIR}/kaggle/sync_results.py",
-        "--source-dir", OUTPUT_DIR,
-        "--owner", "adhishmodi",
-        "--repo", "Test",
-        "--branch", "main",
-        # Omit --run-id: the script allocates run_001, run_002, etc.
-    ],
-    check=True,
-)
-```
-
-The token is read from Kaggle Secrets and passed through the process environment.
-Never hardcode, print or save it in an artifact.
-
-## 5. Safety and reproducibility
-
-- Do not put datasets, raw images, credentials, model weights, checkpoints,
-  archives or caches in `kaggle_outputs/`.
-- Only selected text/CSV/JSON/image/PDF extensions are accepted; empty files and
-  files over 20 MB are skipped by default.
-- Existing `sync_manifest.json` is excluded from the next source scan.
-- GitHub Contents API creates one commit per uploaded file; keep each run curated.
-- Upload is one-way and does not automatically pull results into Kaggle or ChatGPT.
-- Preserve dataset split, class mapping and evaluation settings across comparable
-  runs; record any changes in `metrics.json`.
-
-## 6. Current implementation boundary
-
-The exporter is ready to consume actual training/evaluation outputs. The current
-notebook has no model-training/evaluation loop yet, so it must not generate
-placeholder metrics, predictions or plots. The final notebook integration cell
-will skip artifact creation until the required real variables are available.
+The first Colab notebook validates dataset structure and annotations only. It does not train a model and does not use this exporter. The training pipeline and Colab-compatible artifact synchronization will be implemented in later approved batches after dataset validation and model selection.
