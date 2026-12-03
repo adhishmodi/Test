@@ -4,6 +4,17 @@ All notable project changes are documented here.
 
 ## 2026-12-03
 
+### P5.2 — Colab dataset validation results reviewed
+- Recorded the owner-provided validation output: 351,549 annotations, 110,000 annotated image IDs, 137,743 discovered image files and zero missing/ambiguous annotated IDs.
+- Recorded all 11 source classes and their observed counts.
+- Documented five zero-area boxes and the 1,000-image sampled dimension/decode audit.
+- Clarified that full annotation-to-image bounds, coordinate semantics, licensing, class mapping and official split semantics remain unresolved.
+- Updated dataset readiness, dataset research, training plan and notebook index.
+
+### P5.3 — Annotation preprocessing plan
+- Added a staged preprocessing proposal covering full image-bound validation, approved class mapping, invalid-box quarantine, deterministic conversion, split manifests and visual QA.
+- No preprocessing code, training, model evaluation or dataset redistribution was performed.
+
 ### P5.2 — Colab dataset validation workflow
 - Standardized the active workflow: Kaggle hosts MIO-TCD Localization, Google Colab executes notebooks, and GitHub stores code/documentation.
 - Added the first Colab-ready dataset validation notebook with a GitHub-hosted Open in Colab badge.

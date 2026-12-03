@@ -4,8 +4,8 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Dataset validation is the next execution gate; no model training has been completed |
-| Active dataset | MIO-TCD Localization (owner-selected) |
+| Status | P5.2 inspection executed; P5.3 preprocessing design prepared |
+| Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
 | Code and documentation | GitHub: `adhishmodi/Test` |
@@ -17,53 +17,54 @@
 2. Open the GitHub notebook in Colab using its **Open in Colab** badge.
 3. Add `KAGGLE_USERNAME` and `KAGGLE_KEY` to Colab Secrets. Never place credentials in notebook source or outputs.
 4. Download the dataset into Colab's temporary `/content` storage. Do not copy the dataset to GitHub or Google Drive.
-5. Execute the validation notebook and review its actual output report and annotation preview.
-6. Use the report to verify the license/terms, source classes, annotation coordinate convention, image references, split semantics and mapping to the project's four target categories.
-7. Only after those findings are reviewed, prepare deterministic preprocessing and split manifests.
-8. Revalidate detector candidates and run a small training pilot only after the data and model gates are approved.
+5. Execute notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
+6. Resolve license/terms, coordinate convention, complete image-bound checks, source split semantics and owner-approved class mapping.
+7. Implement deterministic preprocessing and split manifests only after the relevant decisions are approved.
+8. Revalidate detector candidates and run a small training pilot only after data and model gates are approved.
 
-Colab runtimes are temporary. After a runtime reset, download the dataset again. GPU availability, memory and session limits vary by account and time; dataset validation itself does not require a GPU.
+Colab runtimes are temporary. After a runtime reset, download the dataset again. GPU availability, memory and session limits vary by account and time; dataset validation and preprocessing do not inherently require a GPU.
 
 ## 2. Notebook sequence
 
 | Notebook | Purpose | Status |
 |---|---|---|
-| [01 — MIO-TCD dataset validation](https://github.com/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Download from Kaggle, inspect data/annotations, validate image references and boxes, render samples, export a report | Prepared for owner execution |
-| 02 — Annotation preprocessing | Class mapping, annotation conversion, reproducible split manifests, visual checks | Blocked on notebook 01 results |
-| 03 — Detector environment and smoke test | Verify candidate model code, checkpoint provenance, dependencies and one-batch execution | Blocked on data/model review |
+| [01 — MIO-TCD dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Download from Kaggle, inspect data/annotations, validate image references and sampled boxes, render samples, export report | Executed; results reviewed |
+| [02 — Annotation preprocessing](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Approved class mapping, full bounds validation, annotation conversion, reproducible split manifests, visual checks | Planned; blocked on owner decisions and source verification |
+| 03 — Detector environment and smoke test | Verify candidate model code, checkpoint provenance, dependencies and one-batch execution | Blocked on P5.3 and model review |
 | 04 — Baseline training and evaluation | Train, evaluate and export real experiment artifacts | Blocked on successful pilot |
 
 Every Colab-ready notebook must include a Colab badge linking to its GitHub `main`-branch path. Open the notebook through that badge rather than copying cells manually.
 
-## 3. Dataset validation acceptance criteria
+## 3. P5.2 validation results
 
-- [ ] Kaggle download succeeds using Colab Secrets; no credential values appear in output.
-- [ ] Dataset README and all top-level folders/files are inspected.
-- [ ] Annotation schema/header is verified from the actual file.
-- [ ] Actual class names and object counts are captured.
-- [ ] Image references resolve; missing/ambiguous references are investigated.
-- [ ] Invalid, non-finite and zero-area boxes are counted and reviewed.
-- [ ] Pixel-coordinate bounds and image decoding are checked on a documented sample.
-- [ ] Annotated sample images are visually reviewed.
-- [ ] Original dataset license and usage conditions are located and reviewed.
-- [ ] Official split definitions and leakage implications are verified.
-- [ ] The mapping to car, motorcycle, bus and truck is explicitly approved.
-- [ ] No training is claimed from this validation run.
+The owner-provided output package recorded:
+- 351,549 annotation rows and 110,000 unique annotated image IDs.
+- 137,743 image files discovered.
+- 0 missing/ambiguous annotated image IDs.
+- 5 zero-area boxes (four zero-width and one zero-height).
+- 1,000 sampled images with 0 reported decode/dimension issues.
+- 12 annotated preview images.
+- 11 source classes; distribution is recorded in `DATASET_READINESS.md`.
 
-## 4. Preprocessing plan — pending evidence
+This is not a full-corpus coordinate-bounds audit. Sampled image dimensions include both 720×480 and 342×228 images. Do not infer that all boxes are valid based only on aggregate coordinate maxima.
 
-Do not finalize the converter until notebook 01 establishes the real schema and coordinate semantics.
+## 4. P5.3 — Annotation preprocessing plan
 
-Expected future work:
-- Preserve original source labels and IDs in a mapping record.
-- Decide explicitly how non-target source classes are handled.
-- Validate image paths and image dimensions.
-- Reject or separately report malformed boxes; never silently repair annotations.
-- Convert coordinates to the selected detector format with deterministic tests.
-- Create fixed train/validation/evaluation manifests using verified source split semantics.
-- Prevent related frames/sequences from crossing splits when source metadata supports grouping.
-- Render converted labels and compare them with original annotations.
-- Keep raw data and converted full-dataset labels outside Git.
+The detailed proposal is in [P5_3_ANNOTATION_PREPROCESSING_PLAN.md](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
+
+Planned work:
+- Verify source documentation and coordinate semantics.
+- Complete the annotation-to-image dimension join and bounds checks.
+- Preserve all original labels and annotation rows in an immutable source view.
+- Apply only the owner-approved source-to-project class mapping.
+- Quarantine/report malformed boxes; never silently repair them.
+- Convert coordinates to the selected detector format with unit tests.
+- Resolve official source splits and leakage risks before creating manifests.
+- Create deterministic manifests and record seeds, source checksums and mapping version.
+- Render converted labels and compare them against source overlays.
+- Keep source data and full-dataset derived labels outside Git.
+
+P5.3 is a data-preparation task only. It does not train a detector or claim model performance.
 
 ## 5. Model baseline — pending revalidation
 
@@ -96,6 +97,6 @@ Never fabricate metrics or predictions. The object-level confusion matrix/report
 
 ## 7. Current status
 
-**Next action:** Execute `notebooks/colab/01_mio_tcd_dataset_validation.ipynb` in Colab and return `mio_tcd_validation_outputs.zip` for review.
+**Next action:** Review and approve the P5.3 plan and resolve the blocking dataset decisions before implementation.
 
-No model training, detector benchmark or evaluation has been performed yet.
+No model training, detector benchmark or evaluation has been performed.
