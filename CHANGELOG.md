@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — P5.3 implementation started
+- Recorded official MIO-TCD CC BY-NC-SA 4.0 terms and citation requirement; Kaggle mirror terms remain a separate verification item.
+- Approved and versioned the four-class mapping and internal split policy with documented limitations.
+- Added MIO-TCD source inventory and full annotation audit utilities, unit tests, and Colab notebook 02.
+- No training, detector conversion, or model evaluation performed.
+
 All notable project changes are documented here.
 
 ## 2026-12-03
