@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | P5.2 inspection executed; P5.3 preprocessing design prepared |
+| Status | P5.2 reviewed; P5.3 source audit implementation in progress |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
@@ -18,7 +18,7 @@
 3. Add `KAGGLE_USERNAME` and `KAGGLE_KEY` to Colab Secrets. Never place credentials in notebook source or outputs.
 4. Download the dataset into Colab's temporary `/content` storage. Do not copy the dataset to GitHub or Google Drive.
 5. Execute notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
-6. Resolve license/terms, coordinate convention, complete image-bound checks, source split semantics and owner-approved class mapping.
+6. Use the approved class mapping and documented split policy; complete the full image-reference/bounds audit and review its output before conversion.
 7. Implement deterministic preprocessing and split manifests only after the relevant decisions are approved.
 8. Revalidate detector candidates and run a small training pilot only after data and model gates are approved.
 
@@ -50,7 +50,7 @@ This is not a full-corpus coordinate-bounds audit. Sampled image dimensions incl
 
 ## 4. P5.3 — Annotation preprocessing plan
 
-The detailed proposal is in [P5_3_ANNOTATION_PREPROCESSING_PLAN.md](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
+The approved decisions and implementation sequence are in [P5_3_ANNOTATION_PREPROCESSING_PLAN.md](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
 
 Planned work:
 - Verify source documentation and coordinate semantics.
@@ -97,6 +97,6 @@ Never fabricate metrics or predictions. The object-level confusion matrix/report
 
 ## 7. Current status
 
-**Next action:** Review and approve the P5.3 plan and resolve the blocking dataset decisions before implementation.
+**Next action:** Run notebook 02 in Colab and share `mio_tcd_p5_3_audit_outputs.zip` for review. Do not start detector training.
 
 No model training, detector benchmark or evaluation has been performed.
