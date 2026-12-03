@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "target_classes": ["car", "motorcycle", "bus", "truck"],
+  "source_to_target": {
+    "car": "car",
+    "motorcycle": "motorcycle",
+    "bus": "bus",
+    "pickup_truck": "truck",
+    "articulated_truck": "truck",
+    "single_unit_truck": "truck",
+    "work_van": "truck",
+    "motorized_vehicle": null,
+    "pedestrian": null,
+    "bicycle": null,
+    "non-motorized_vehicle": null
+  },
+  "null_policy": "explicit_ignore",
+  "class_ids": {"car": 0, "motorcycle": 1, "bus": 2, "truck": 3}
+}
