@@ -6,7 +6,7 @@
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Owner-selected dataset; technical and licensing validation pending |
+| Status | Technical inspection executed; licensing, class mapping and split review remain open |
 | Last updated | 2026-12-03 |
 
 ## 1. Project dataset requirements
@@ -21,40 +21,64 @@ The selected dataset must support defensible object-detection annotations, repro
 
 ## 2. Active dataset — MIO-TCD Localization
 
-**Owner decision:** MIO-TCD Localization replaces BDD100K as the active dataset for this project.
+**Owner decision:** MIO-TCD Localization replaces BDD100K as the active dataset.
 
 Kaggle source: [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar)
 
-The existing repository notebook points to a directory named `MIO-TCD-Localization` and reads `gt_train.csv` using the expected fields `image_id`, `class`, `xmin`, `ymin`, `xmax`, `ymax`. This is an observation about the existing notebook, not a completed audit of the source file.
+The executed Colab notebook inspected `MIO-TCD-Localization/gt_train.csv`. The owner supplied the generated ZIP on 2026-12-03; its summary artifacts were reviewed and are documented in [DATASET_READINESS.md](DATASET_READINESS.md).
 
-### 2.1 What remains unverified
+### 2.1 Observed validation results
 
-The following must be confirmed using the actual downloaded dataset and its original documentation:
+- 351,549 annotation rows.
+- 110,000 unique annotated image IDs.
+- 137,743 image files discovered by the notebook.
+- 0 missing or ambiguous annotated image IDs.
+- 5 invalid/zero-area boxes; all five have zero width or zero height.
+- 1,000 images in the dimension/decode sample, with 0 reported sample issues.
+- 12 annotated preview images generated.
+- 11 observed source classes.
+
+The 1,000-image check is a sample, not a full dataset image audit. The source includes at least two sampled image sizes (720×480 and 342×228). The report's aggregate coordinate maxima do not prove that every annotation is within its corresponding image bounds. A complete annotation-to-image dimension join is required.
+
+### 2.2 Actual source taxonomy
+
+| Source class | Object count |
+|---|---:|
+| car | 233,497 |
+| pickup_truck | 44,283 |
+| motorized_vehicle | 25,845 |
+| bus | 10,598 |
+| articulated_truck | 9,301 |
+| work_van | 8,709 |
+| pedestrian | 7,128 |
+| single_unit_truck | 5,741 |
+| non-motorized_vehicle | 2,350 |
+| bicycle | 2,260 |
+| motorcycle | 1,837 |
+| **Total** | **351,549** |
+
+The source taxonomy is now measured, but the mapping to the four project classes is still awaiting owner approval. In particular, generic `motorized_vehicle` and `work_van` require explicit decisions.
+
+### 2.3 Still unverified
+
 - Dataset license and exact usage/redistribution terms.
-- Exact source class names and class/object counts.
-- Whether source categories map cleanly to car, motorcycle, bus and truck.
-- Annotation coordinate convention, units and image-size assumptions.
-- CSV header, row validity and duplicate handling.
-- Image formats, dimensions, missing files and corrupt images.
-- Official train/validation/test split definitions and any sequence/video grouping.
-- Whether the dataset contains only the files expected by the existing inspection notebook.
+- Annotation coordinate convention, units and inclusive/exclusive boundary semantics.
+- Full-corpus image dimensions and annotation bounds.
+- Official train/validation/test split definitions.
+- Whether images represent related frames/sequences and how to avoid leakage.
+- Mapping of all 11 source labels to the four project classes or an explicit ignore policy.
 
 Do not reuse BDD100K class IDs, label schema, licensing assumptions or split policy for MIO-TCD.
 
-### 2.2 Validation procedure
-
-Run [the Colab dataset-validation notebook](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb).
-
-It downloads the dataset from Kaggle into ephemeral Colab storage, inspects files and annotations, checks image references and malformed boxes, performs a bounded image-dimension audit, renders sample annotations and exports a report. It does not train a model or resolve license/class/split questions automatically.
-
-### 2.3 Data handling
+### 2.4 Data handling
 
 - Keep the original dataset on Kaggle.
 - Download into Colab `/content` only when needed.
 - Do not upload raw images, annotations, archives or model checkpoints to GitHub.
-- Do not require Google Drive for the initial validation.
+- Do not require Google Drive for the current workflow.
 - Colab runtime resets discard temporary data; re-download when necessary.
 - Store only code, documentation and carefully reviewed summary artifacts in GitHub.
+- Keep the validation ZIP and any full-dataset derived labels out of Git unless a separate, license-aware artifact policy is approved.
 
 ## 3. Historical research — BDD100K
 
@@ -73,14 +97,16 @@ No detector training or evaluation has been completed.
 
 ## 5. Dataset acceptance gates
 
-- [ ] Dataset downloaded successfully in Colab.
+- [x] Dataset downloaded and validation notebook executed in Colab.
 - [ ] Source documentation and license/terms reviewed.
 - [ ] Annotation schema and coordinate semantics verified.
-- [ ] Actual source classes and counts measured.
-- [ ] Image references, decoding and bounding boxes validated.
-- [ ] Annotation overlays visually reviewed.
+- [x] Actual source classes and counts measured.
+- [x] Annotated image IDs resolve in the notebook audit.
+- [ ] Full annotation-to-image bounds audit completed.
+- [x] Sampled image decoding/dimensions checked.
+- [x] Annotation preview generated and reviewed as a spot-check.
 - [ ] Split definitions and leakage risks understood.
 - [ ] Four-class mapping approved.
 - [ ] Deterministic preprocessing/split plan approved.
 
-**Current status:** MIO-TCD Localization is the owner-selected active dataset. Validation is pending execution of the Colab notebook; no training metrics exist.
+**Current status:** The initial technical validation run is complete and its findings are recorded. License, coordinate semantics, full bounds, split policy and class mapping remain gates before training.
