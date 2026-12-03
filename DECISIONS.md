@@ -242,3 +242,13 @@ These decisions approve the research direction and documentation only. Dataset v
 - **Rationale:** Keep experiment outputs structured, comparable and discoverable in GitHub.
 - **Consequences:** The notebook must supply actual measured metrics, training history and object-level evaluation results. Detection matching uses IoU and records unmatched ground-truth objects/predictions as background FN/FP entries. The class report/confusion matrix are diagnostics and do not replace AP/mAP. The sync helper allocates sequential run IDs; run uploads must be serialized to avoid ID races.
 - **Safety:** Do not upload datasets, raw media, model weights, checkpoints, archives, credentials or caches.
+
+
+## ADR-027 — Dataset hosting and Colab execution workflow
+
+- **Status:** Owner-approved workflow; recorded 2026-12-03
+- **Decision:** Keep MIO-TCD Localization on Kaggle and execute project notebooks in Google Colab. Store notebook source, application code, documentation and reviewed experiment summaries in GitHub.
+- **Rationale:** The owner wants to use the existing Kaggle-hosted dataset directly from Colab and execute GitHub-hosted notebooks without downloading the dataset to a local computer or Google Drive.
+- **Consequences:** Colab notebooks retrieve the dataset through Kaggle API credentials stored in Colab Secrets. Dataset files live in temporary Colab runtime storage and may need to be downloaded again after a runtime reset. Every Colab-ready notebook must include an Open in Colab badge that targets its GitHub `main`-branch path.
+- **Security:** Never hardcode or print Kaggle/GitHub credentials. Do not commit datasets, raw media, archives, model weights, checkpoints or caches.
+- **Boundary:** Dataset validation comes before class mapping, preprocessing, model selection and training. This workflow decision does not claim that dataset license, class taxonomy, coordinate semantics or split definitions have been validated.
