@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | P5.2 inspection executed; P5.3 preprocessing design prepared |
+| Status | P5.2 reviewed; P5.3 source audit implementation in progress |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
@@ -18,7 +18,7 @@
 3. Add `KAGGLE_USERNAME` and `KAGGLE_KEY` to Colab Secrets. Never place credentials in notebook source or outputs.
 4. Download the dataset into Colab's temporary `/content` storage. Do not copy the dataset to GitHub or Google Drive.
 5. Execute notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
-6. Resolve license/terms, coordinate convention, complete image-bound checks, source split semantics and owner-approved class mapping.
+6. Use the approved class mapping and documented split policy; complete the full image-reference/bounds audit and review its output before conversion.
 7. Implement deterministic preprocessing and split manifests only after the relevant decisions are approved.
 8. Revalidate detector candidates and run a small training pilot only after data and model gates are approved.
 
@@ -29,7 +29,7 @@ Colab runtimes are temporary. After a runtime reset, download the dataset again.
 | Notebook | Purpose | Status |
 |---|---|---|
 | [01 — MIO-TCD dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Download from Kaggle, inspect data/annotations, validate image references and sampled boxes, render samples, export report | Executed; results reviewed |
-| [02 — Annotation preprocessing](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Approved class mapping, full bounds validation, annotation conversion, reproducible split manifests, visual checks | Planned; blocked on owner decisions and source verification |
+| [02 — MIO-TCD source audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Inventory source files and run full image-reference/decode/bounds audit | Implemented; awaiting Colab execution |
 | 03 — Detector environment and smoke test | Verify candidate model code, checkpoint provenance, dependencies and one-batch execution | Blocked on P5.3 and model review |
 | 04 — Baseline training and evaluation | Train, evaluate and export real experiment artifacts | Blocked on successful pilot |
 
@@ -50,18 +50,14 @@ This is not a full-corpus coordinate-bounds audit. Sampled image dimensions incl
 
 ## 4. P5.3 — Annotation preprocessing plan
 
-The detailed proposal is in [P5_3_ANNOTATION_PREPROCESSING_PLAN.md](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
+The approved decisions and implementation sequence are in [P5_3_ANNOTATION_PREPROCESSING_PLAN.md](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
 
 Planned work:
-- Verify source documentation and coordinate semantics.
-- Complete the annotation-to-image dimension join and bounds checks.
-- Preserve all original labels and annotation rows in an immutable source view.
-- Apply only the owner-approved source-to-project class mapping.
-- Quarantine/report malformed boxes; never silently repair them.
-- Convert coordinates to the selected detector format with unit tests.
-- Resolve official source splits and leakage risks before creating manifests.
-- Create deterministic manifests and record seeds, source checksums and mapping version.
-- Render converted labels and compare them against source overlays.
+- Complete and review the full annotation-to-image dimension/decode/bounds audit.
+- Inspect all metadata for official split and camera/sequence grouping.
+- Implement conversion using the approved four-class mapping, with explicit invalid/ignored accounting.
+- Generate deterministic internal manifests under the documented leakage limitation.
+- Render source/converted overlays and review visual QA.
 - Keep source data and full-dataset derived labels outside Git.
 
 P5.3 is a data-preparation task only. It does not train a detector or claim model performance.
@@ -97,6 +93,6 @@ Never fabricate metrics or predictions. The object-level confusion matrix/report
 
 ## 7. Current status
 
-**Next action:** Review and approve the P5.3 plan and resolve the blocking dataset decisions before implementation.
+**Next action:** Run notebook 02 in Colab and share `mio_tcd_p5_3_audit_outputs.zip` for review. Do not start detector training.
 
 No model training, detector benchmark or evaluation has been performed.

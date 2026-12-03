@@ -7,7 +7,7 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Validation environment | Google Colab |
-| Status | **Technical inspection executed; licensing, mapping and split gates remain open** |
+| Status | **P5.2 evidence captured; P5.3 implementation underway** |
 | Validation run | 2026-12-03 |
 | Evidence package | `mio_tcd_validation_outputs.zip` (reviewed; summary artifacts only, not committed) |
 
@@ -59,7 +59,7 @@ The sampled image audit contains both 720×480 and 342×228 images. The aggregat
 | motorcycle | 1,837 |
 | **Total** | **351,549** |
 
-The report confirms 11 observed source labels. It does not authorize a mapping to the project's four target classes.
+The report confirms 11 observed source labels. The approved project mapping is recorded in `configs/data/mio_tcd_class_mapping.json`.
 
 ## 2. Evidence artifacts reviewed
 
@@ -100,41 +100,32 @@ Dataset files are stored under `/content/datasets` for the active runtime only. 
 | Image decoding/dimensions | Sample passed | 1,000-image sample; not full corpus |
 | Visual annotation spot-check | Generated | 12 overlays; broader review still useful |
 | Full annotation-to-image coordinate bounds | Pending | Join all annotation IDs to actual dimensions |
-| Coordinate convention verified from source documentation | Pending — blocking | Inspect authoritative source documentation and confirm inclusive/exclusive semantics |
-| Dataset license and usage terms reviewed | Pending — blocking | Review Kaggle terms and original MIO-TCD terms |
-| Official split semantics and leakage risk reviewed | Pending — blocking | Inspect source README, directory layout and metadata |
-| Four-class mapping approved | Pending — blocking | Owner approval required |
+| Coordinate convention | Operational mode recorded; source loader cross-check pending | Existing notebook uses pixel XYXY, positive extents and right/bottom bounds at image dimensions |
+| Official dataset terms | Identified as CC BY-NC-SA 4.0 | Kaggle mirror terms still need separate verification |
+| Split/leakage policy | Internal split policy documented; metadata inspection pending | No official val/test or sequence grouping established |
+| Four-class mapping | Approved | Versioned config defines all 11 source labels |
 | Preprocessing format and converter tests | Pending | P5.3 |
 | Detector compatibility verified | Pending | Later model smoke test |
 
-## 5. License and usage gate
+## 5. License and usage terms
 
-**License status: NOT VERIFIED.** Do not infer dataset usage or redistribution rights from the Kaggle listing alone or from the fact that the owner can download it.
+**Official source terms identified:** the MIO-TCD official dataset page states CC BY-NC-SA 4.0 and requests citation of the 2018 paper. This supports non-commercial academic/portfolio processing with attribution and share-alike obligations. The Kaggle mirror's independent terms have not yet been verified; do not redistribute source images, archives, full derived labels or trained weights until rights for those artifacts are confirmed.
 
-Before training or publication:
-1. Locate the dataset's original license/terms and any terms shown on its Kaggle page.
-2. Record the exact license name, source URL, version/date and restrictions.
-3. Determine whether educational/research use, derived artifacts, trained weights, public hosting and commercial use are permitted.
-4. If terms are missing or ambiguous, pause and seek clarification from the dataset rights holder.
-5. Do not redistribute source images, annotations or weights until their applicable terms are confirmed.
+Before public release, verify the Kaggle mirror's terms independently and assess the terms for each derived artifact/model weight. If terms are missing or ambiguous, do not redistribute that artifact; seek clarification from the rights holder.
 
 This project record is not legal advice.
 
-## 6. Class mapping gate
+## 6. Approved project class mapping
 
-The project target categories remain car, motorcycle, bus and truck. The 11 source labels and counts are now known, but their mapping is **not approved**.
+The project target categories remain car, motorcycle, bus and truck. The mapping is approved and versioned in `configs/data/mio_tcd_class_mapping.json`.
 
-P5.3 must not silently:
-- Map generic `motorized_vehicle` to one target class.
-- Decide whether `work_van` belongs in truck.
-- Drop or merge any source class without a documented rule.
-- Change label IDs between training, validation and inference.
+P5.3 must not silently drop or remap source labels. The versioned mapping explicitly defines each source class, target ID and ignore rule; training, validation and inference must load the same configuration.
 
-Prepare a mapping proposal with source label, count, target class or ignore policy, rationale and owner approval. See [P5.3 Annotation Preprocessing Plan](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
+Truck includes pickup trucks, articulated trucks, single-unit trucks and work vans. Generic `motorized_vehicle`, pedestrians, bicycles and non-motorized vehicles are explicitly ignored because they do not map reliably to the four target classes. All ignored counts remain reported.
 
-## 7. Split and leakage gate
+## 7. Split and leakage policy
 
-The report inspected `gt_train.csv`; it does not establish the official train/validation/test definitions, whether additional annotation files exist, or whether images are related video frames. Do not assume a random image-level split is safe.
+Only `gt_train.csv` was established in the validation run. No official validation/test split or sequence/camera metadata has been established. P5.3 adopts a deterministic 80/10/10 image-level split of the labelled pool for internal train/validation/holdout only; it is not an official benchmark split and may not prevent sequence leakage. Check all source metadata before generating manifests.
 
 Inspect source documentation and metadata. If sequence/camera/time grouping is available, keep related frames together. Record fixed manifests and seeds before any training.
 
@@ -142,4 +133,4 @@ Inspect source documentation and metadata. If sequence/camera/time grouping is a
 
 The notebook execution and its technical outputs have been reviewed. Basic integrity checks are encouraging: zero unresolved annotated image IDs, and no decode/dimension issues in the 1,000-image sample. Five zero-area boxes were identified and must be handled explicitly.
 
-P5.2 is **partially complete**: execution evidence is captured, but full coordinate validation and the license, mapping and split gates remain unresolved. No model training, model evaluation or mAP measurement was performed. Model training is not authorized by this report.
+P5.2 is **partially complete**: execution evidence is captured; the full annotation-to-image audit is now implemented in P5.3 and awaits Colab execution. The official loader coordinate convention and Kaggle mirror terms still need independent confirmation. The class mapping and internal split policy are documented. No model training, model evaluation or mAP measurement was performed. Model training is not authorized by this report.

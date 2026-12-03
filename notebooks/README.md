@@ -7,7 +7,7 @@ All notebooks in this directory are designed to open directly from GitHub in Goo
 | Notebook | Purpose | Status |
 |---|---|---|
 | [01 — MIO-TCD dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Download the Kaggle-hosted dataset into Colab, inspect annotations/images, export validation report | Executed; output reviewed 2026-12-03 |
-| 02 — MIO-TCD annotation preprocessing | Apply approved mapping, validate all boxes against image dimensions, convert labels and create reproducible manifests | Planned; blocked on source/license/split review and owner mapping approval |
+| [02 — MIO-TCD annotation preprocessing](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Inventory source files and run the full image-reference/decode/bounds audit | Implemented; awaiting Colab execution |
 
 ## Workflow
 

@@ -6,7 +6,7 @@
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Technical inspection executed; licensing, class mapping and split review remain open |
+| Status | P5.3 decisions recorded; full source audit awaiting Colab execution |
 | Last updated | 2026-12-03 |
 
 ## 1. Project dataset requirements
@@ -57,16 +57,14 @@ The 1,000-image check is a sample, not a full dataset image audit. The source in
 | motorcycle | 1,837 |
 | **Total** | **351,549** |
 
-The source taxonomy is now measured, but the mapping to the four project classes is still awaiting owner approval. In particular, generic `motorized_vehicle` and `work_van` require explicit decisions.
+The approved mapping is stored in `configs/data/mio_tcd_class_mapping.json`: work vans join trucks; generic `motorized_vehicle`, pedestrians, bicycles and non-motorized vehicles are explicitly ignored. Ignored classes remain accounted for in reports.
 
 ### 2.3 Still unverified
 
-- Dataset license and exact usage/redistribution terms.
-- Annotation coordinate convention, units and inclusive/exclusive boundary semantics.
-- Full-corpus image dimensions and annotation bounds.
-- Official train/validation/test split definitions.
-- Whether images represent related frames/sequences and how to avoid leakage.
-- Mapping of all 11 source labels to the four project classes or an explicit ignore policy.
+- Kaggle mirror's independent terms (official MIO-TCD page states CC BY-NC-SA 4.0).
+- Official loader source cross-check for coordinate boundary semantics (operational pixel-XYXY-exclusive convention is recorded from the existing validator).
+- Full-corpus image dimensions and annotation bounds (P5.3 audit implemented; execution pending).
+- Official validation/test split definitions and camera/sequence grouping (not established; internal 80/10/10 image-level policy recorded with leakage caveat).
 
 Do not reuse BDD100K class IDs, label schema, licensing assumptions or split policy for MIO-TCD.
 

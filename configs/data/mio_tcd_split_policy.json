@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "source_annotation_file": "MIO-TCD-Localization/gt_train.csv",
+  "source_pool_status": "labelled_pool_observed_in_kaggle_mirror",
+  "official_validation_split": false,
+  "official_test_split": false,
+  "strategy": "deterministic_image_level_hash",
+  "ratios": {"train": 0.8, "validation": 0.1, "holdout": 0.1},
+  "seed": "mio-tcd-p5-3-v1",
+  "grouping": null,
+  "leakage_limitation": "No camera or sequence grouping metadata has been established. This is an internal image-level holdout, not an official benchmark split; related frames may cross partitions if the source contains them.",
+  "promotion_gate": "Inspect all source metadata before generating manifests. If camera/sequence grouping is available, replace image-level assignment with group-aware assignment."
+}
