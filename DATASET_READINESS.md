@@ -7,7 +7,7 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Validation environment | Google Colab |
-| Status | **Technical inspection executed; licensing, mapping and split gates remain open** |
+| Status | **P5.2 evidence captured; P5.3 implementation underway** |
 | Validation run | 2026-12-03 |
 | Evidence package | `mio_tcd_validation_outputs.zip` (reviewed; summary artifacts only, not committed) |
 
@@ -107,9 +107,9 @@ Dataset files are stored under `/content/datasets` for the active runtime only. 
 | Preprocessing format and converter tests | Pending | P5.3 |
 | Detector compatibility verified | Pending | Later model smoke test |
 
-## 5. License and usage gate
+## 5. License and usage terms
 
-**License status: NOT VERIFIED.** Do not infer dataset usage or redistribution rights from the Kaggle listing alone or from the fact that the owner can download it.
+**Official source terms identified:** the MIO-TCD official dataset page states CC BY-NC-SA 4.0 and requests citation of the 2018 paper. This supports non-commercial academic/portfolio processing with attribution and share-alike obligations. The Kaggle mirror's independent terms have not yet been verified; do not redistribute source images, archives, full derived labels or trained weights until rights for those artifacts are confirmed.
 
 Before training or publication:
 1. Locate the dataset's original license/terms and any terms shown on its Kaggle page.
@@ -120,7 +120,7 @@ Before training or publication:
 
 This project record is not legal advice.
 
-## 6. Class mapping gate
+## 6. Approved project class mapping
 
 The project target categories remain car, motorcycle, bus and truck. The 11 source labels and counts are now known, but their mapping is **not approved**.
 
@@ -130,11 +130,11 @@ P5.3 must not silently:
 - Drop or merge any source class without a documented rule.
 - Change label IDs between training, validation and inference.
 
-Prepare a mapping proposal with source label, count, target class or ignore policy, rationale and owner approval. See [P5.3 Annotation Preprocessing Plan](P5_3_ANNOTATION_PREPROCESSING_PLAN.md).
+Truck includes pickup trucks, articulated trucks, single-unit trucks and work vans. Generic `motorized_vehicle`, pedestrians, bicycles and non-motorized vehicles are explicitly ignored because they do not map reliably to the four target classes. All ignored counts remain reported.
 
-## 7. Split and leakage gate
+## 7. Split and leakage policy
 
-The report inspected `gt_train.csv`; it does not establish the official train/validation/test definitions, whether additional annotation files exist, or whether images are related video frames. Do not assume a random image-level split is safe.
+Only `gt_train.csv` was established in the validation run. No official validation/test split or sequence/camera metadata has been established. P5.3 adopts a deterministic 80/10/10 image-level split of the labelled pool for internal train/validation/holdout only; it is not an official benchmark split and may not prevent sequence leakage. Check all source metadata before generating manifests.
 
 Inspect source documentation and metadata. If sequence/camera/time grouping is available, keep related frames together. Record fixed manifests and seeds before any training.
 
