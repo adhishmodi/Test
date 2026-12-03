@@ -5,7 +5,7 @@
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
 | Task | P5.3 — Annotation preprocessing |
-| Status | **Proposed — awaiting owner approval and prerequisite decisions** |
+| Status | **Approved — P5.3 implementation in progress; decisions recorded below** |
 | Dataset | MIO-TCD Localization |
 | Execution | Google Colab |
 | Source data | Kaggle; downloaded to temporary Colab storage |
@@ -57,53 +57,46 @@ The dimension audit sampled 1,000 images only and includes at least 720×480 and
 
 ## 3. Prerequisites — must be resolved before implementation
 
-### Gate A — source terms and provenance
+### Gate A — source terms and provenance (decision)
 
-- Review the Kaggle dataset page terms and original MIO-TCD source documentation/license.
-- Record the exact terms, source URL, retrieval date and permitted use.
-- Verify whether preprocessing, derived labels, public portfolio demonstrations and trained weights may be used/shared.
-- Do not redistribute source data or derived dataset archives while rights remain unclear.
+- The official MIO-TCD dataset page states **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** and requests citation of Luo et al., *MIO-TCD: A new benchmark dataset for vehicle classification and localization* (2018).
+- Project use is restricted to non-commercial academic/portfolio work under the stated attribution and share-alike conditions.
+- Do not redistribute source images, source annotation archives, full derived datasets or trained weights until the applicable rights for each artifact are confirmed. The Kaggle mirror's own terms remain to be checked separately.
+- Provenance: https://tcd.miovision.com/challenge/dataset.html (reviewed 2026-12-03); paper DOI: https://doi.org/10.1109/TIP.2018.2848705.
 
-### Gate B — annotation schema and coordinate convention
+### Gate B — annotation schema and coordinate convention (operational decision)
 
-- Inspect the source README and authoritative annotation documentation.
-- Confirm whether `xmin,ymin,xmax,ymax` are pixel coordinates.
-- Confirm whether right/bottom boundaries are inclusive or exclusive.
-- Confirm the coordinate origin and expected image-size convention.
-- Confirm whether the CSV has additional files/splits or metadata that affect interpretation.
-- Do not infer the convention solely from a handful of overlays.
+- The inspected CSV contract is `image_id,class,xmin,ymin,xmax,ymax`; the existing validation notebook interprets coordinates as pixel-space XYXY with top-left origin, positive extents (`xmax > xmin`, `ymax > ymin`) and right/bottom edges bounded by image width/height.
+- P5.3 adopts this explicit operational mode as `pixel_xyxy_exclusive`, preserving the original values and reporting all violations. It is consistent with the existing validation implementation, but the official downloadable loader source has not yet been independently inspected; this remains a provenance limitation and must be rechecked before final detector conversion.
 
 ### Gate C — owner-approved class mapping
 
-The source taxonomy is known, but target mapping is not. The following is a **discussion draft, not an implementation decision**:
+The source taxonomy is known, but target mapping is not. The following mapping is the **approved P5.3 project mapping**:
 
 | Source label | Count | Possible handling | Status |
 |---|---:|---|---|
-| car | 233,497 | car | Candidate; owner approval required |
-| motorcycle | 1,837 | motorcycle | Candidate; owner approval required |
-| bus | 10,598 | bus | Candidate; owner approval required |
-| pickup_truck | 44,283 | truck | Candidate; owner approval required |
-| articulated_truck | 9,301 | truck | Candidate; owner approval required |
-| single_unit_truck | 5,741 | truck | Candidate; owner approval required |
-| work_van | 8,709 | truck or ignore | Ambiguous; owner decision required |
-| motorized_vehicle | 25,845 | ignore or other policy | Generic category; owner decision required |
-| pedestrian | 7,128 | ignore | Confirm explicit non-target policy |
-| non-motorized_vehicle | 2,350 | ignore | Confirm explicit non-target policy |
-| bicycle | 2,260 | ignore | Confirm explicit non-target policy |
+| car | 233,497 | car | Approved |
+| motorcycle | 1,837 | motorcycle | Approved |
+| bus | 10,598 | bus | Approved |
+| pickup_truck | 44,283 | truck | Approved |
+| articulated_truck | 9,301 | truck | Approved |
+| single_unit_truck | 5,741 | truck | Approved |
+| work_van | 8,709 | truck | Approved; commercial van grouped under broad truck class |
+| motorized_vehicle | 25,845 | ignore | Approved; source defines it as too small to assign a specific category |
+| pedestrian | 7,128 | ignore | Approved; outside vehicle target taxonomy |
+| non-motorized_vehicle | 2,350 | ignore | Approved; outside motor-vehicle target taxonomy |
+| bicycle | 2,260 | ignore | Approved; outside motor-vehicle target taxonomy |
 
 No source category may be silently discarded. If a source label is ignored, document that decision and its effect on the training examples. A final mapping file must define stable contiguous target IDs and class names in one canonical order used by training, evaluation and inference.
 
-### Gate D — official split and leakage policy
+### Gate D — split and leakage policy (decision)
 
-- Inspect the full dataset directory and documentation for official split files.
-- Establish what `gt_train.csv` represents; do not assume it is the complete dataset or a canonical training split.
-- Determine whether IDs correspond to independent still images or frames from sequences/videos.
-- If sequence, camera or temporal metadata exists, decide a grouping strategy that prevents related frames crossing train/validation/test.
-- Prefer official, documented splits when they are usable and appropriate.
-- If no suitable official evaluation split exists, propose a reproducible group-aware split and obtain owner approval before generating manifests.
-- Record random seed, grouping key, ratios, counts and checksums.
+- The inspected labelled pool is `gt_train.csv`; the P5.2 inventory does not establish an official validation/test annotation split or camera/sequence grouping metadata.
+- Use deterministic image-level hashing of unique image IDs with 80% train, 10% validation and 10% internal holdout, seed `mio-tcd-p5-3-v1`.
+- This is an internal split of the labelled pool, **not an official benchmark split**. It cannot prevent leakage between related frames if such relationships exist but are not represented in source metadata.
+- Before manifests are generated, inspect all source files for additional split/group metadata; if grouping metadata exists, use group-aware assignment instead. Policy is recorded in `configs/data/mio_tcd_split_policy.json`.
 
-## 4. Proposed implementation sequence
+## 4. Implementation sequence
 
 ### Batch 1 — Source inventory and schema contract
 
