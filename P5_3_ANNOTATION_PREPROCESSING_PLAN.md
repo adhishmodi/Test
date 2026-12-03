@@ -55,7 +55,7 @@ The five known invalid rows are in `DATASET_READINESS.md`. They contain zero-wid
 
 The dimension audit sampled 1,000 images only and includes at least 720×480 and 342×228 images. Aggregate box coordinate maxima are not sufficient to prove that every annotation is within its corresponding image. P5.3 must perform the full join and bounds check.
 
-## 3. Prerequisites — must be resolved before implementation
+## 3. Decisions and remaining source-verification limitations
 
 ### Gate A — source terms and provenance (decision)
 
@@ -71,7 +71,7 @@ The dimension audit sampled 1,000 images only and includes at least 720×480 and
 
 ### Gate C — owner-approved class mapping
 
-The source taxonomy is known, but target mapping is not. The following mapping is the **approved P5.3 project mapping**:
+The source taxonomy and project mapping are approved as follows:
 
 | Source label | Count | Possible handling | Status |
 |---|---:|---|---|
@@ -87,7 +87,7 @@ The source taxonomy is known, but target mapping is not. The following mapping i
 | non-motorized_vehicle | 2,350 | ignore | Approved; outside motor-vehicle target taxonomy |
 | bicycle | 2,260 | ignore | Approved; outside motor-vehicle target taxonomy |
 
-No source category may be silently discarded. If a source label is ignored, document that decision and its effect on the training examples. A final mapping file must define stable contiguous target IDs and class names in one canonical order used by training, evaluation and inference.
+No source category may be silently discarded. Ignored rows remain visible in reports. The canonical target IDs are `car=0`, `motorcycle=1`, `bus=2`, `truck=3`; see `configs/data/mio_tcd_class_mapping.json`.
 
 ### Gate D — split and leakage policy (decision)
 
@@ -175,17 +175,15 @@ The target detector format is not finalized. YOLO normalized center-width-height
 Subject to repository inspection during implementation:
 
 - `notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb` — user-facing Colab workflow and report.
-- `ml/data/mio_tcd/schema.py` — verified schema definitions.
-- `ml/data/mio_tcd/inventory.py` — source inventory and image resolution.
-- `ml/data/mio_tcd/validation.py` — annotation and image-bound checks.
-- `ml/data/mio_tcd/mapping.py` — approved class mapping.
-- `ml/data/mio_tcd/conversion.py` — detector-format conversion.
-- `ml/data/mio_tcd/splits.py` — deterministic split manifests.
-- `ml/data/mio_tcd/reporting.py` — reports and visual QA outputs.
-- `configs/data/mio_tcd_class_mapping.yaml` — owner-approved mapping.
+- `ml/data/mio_tcd/inventory.py` — source inventory.
+- `ml/data/mio_tcd/audit.py` — annotation/image integrity audit.
+- `configs/data/mio_tcd_class_mapping.json` — approved mapping.
+- `configs/data/mio_tcd_split_policy.json` — internal split policy.
+- `notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb` — Colab workflow.
+- `tests/ml/data/mio_tcd/` — unit tests.
 - `tests/ml/data/mio_tcd/` — unit and integration tests.
 
-These paths are proposed. Confirm the current repository layout and existing utilities before adding files; reuse existing code where appropriate and avoid duplicate implementations.
+The source inventory, audit utility, mapping/split configuration, notebook and initial tests have been added on the P5.3 feature branch. Remaining batches are conversion, split manifest generation and visual QA.
 
 ## 6. Expected artifacts
 
