@@ -111,12 +111,7 @@ Dataset files are stored under `/content/datasets` for the active runtime only. 
 
 **Official source terms identified:** the MIO-TCD official dataset page states CC BY-NC-SA 4.0 and requests citation of the 2018 paper. This supports non-commercial academic/portfolio processing with attribution and share-alike obligations. The Kaggle mirror's independent terms have not yet been verified; do not redistribute source images, archives, full derived labels or trained weights until rights for those artifacts are confirmed.
 
-Before training or publication:
-1. Locate the dataset's original license/terms and any terms shown on its Kaggle page.
-2. Record the exact license name, source URL, version/date and restrictions.
-3. Determine whether educational/research use, derived artifacts, trained weights, public hosting and commercial use are permitted.
-4. If terms are missing or ambiguous, pause and seek clarification from the dataset rights holder.
-5. Do not redistribute source images, annotations or weights until their applicable terms are confirmed.
+Before public release, verify the Kaggle mirror's terms independently and assess the terms for each derived artifact/model weight. If terms are missing or ambiguous, do not redistribute that artifact; seek clarification from the rights holder.
 
 This project record is not legal advice.
 
@@ -124,11 +119,7 @@ This project record is not legal advice.
 
 The project target categories remain car, motorcycle, bus and truck. The mapping is approved and versioned in `configs/data/mio_tcd_class_mapping.json`.
 
-P5.3 must not silently:
-- Map generic `motorized_vehicle` to one target class.
-- Decide whether `work_van` belongs in truck.
-- Drop or merge any source class without a documented rule.
-- Change label IDs between training, validation and inference.
+P5.3 must not silently drop or remap source labels. The versioned mapping explicitly defines each source class, target ID and ignore rule; training, validation and inference must load the same configuration.
 
 Truck includes pickup trucks, articulated trucks, single-unit trucks and work vans. Generic `motorized_vehicle`, pedestrians, bicycles and non-motorized vehicles are explicitly ignored because they do not map reliably to the four target classes. All ignored counts remain reported.
 
