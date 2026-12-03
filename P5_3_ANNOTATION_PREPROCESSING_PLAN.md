@@ -73,7 +73,7 @@ The dimension audit sampled 1,000 images only and includes at least 720×480 and
 
 The source taxonomy and project mapping are approved as follows:
 
-| Source label | Count | Possible handling | Status |
+| Source label | Count | Approved handling | Status |
 |---|---:|---|---|
 | car | 233,497 | car | Approved |
 | motorcycle | 1,837 | motorcycle | Approved |
@@ -144,17 +144,17 @@ Known five zero-area boxes must appear in the diagnostics. The pipeline must not
 6. Document the conversion formula and coordinate convention.
 7. Add unit tests for boundary cases, image sizes, zero-area boxes, invalid values and round-trip behavior where applicable.
 
-The target detector format is not finalized. YOLO normalized center-width-height is a candidate only if the selected detector requires it; do not assume YOLOX or Ultralytics formats are interchangeable.
+The target detector format is not finalized. Keep the conversion interface format-neutral until the model candidate and its license are approved. YOLO normalized center-width-height is only a candidate; do not assume YOLOX or Ultralytics formats are interchangeable.
 
 **Acceptance:** conversion tests pass and independently checked examples match the documented formula.
 
 ### Batch 5 — Split manifests
 
-1. Apply the approved official/group-aware split policy.
-2. Ensure there is no forbidden group overlap between splits.
-3. Ensure every manifest image path resolves.
+1. Inspect source metadata again before assignment; prefer group-aware splitting if camera/sequence IDs are found.
+2. Otherwise apply the approved deterministic image-level hash policy, clearly labelling the partitions as internal holdout.
+3. Ensure every manifest image path resolves and each image appears in exactly one partition.
 4. Report image and object counts per split and target class.
-5. Record the random seed, mapping version, source annotation checksum and manifest checksum.
+5. Record the seed, mapping version, source annotation checksum and manifest checksum.
 6. Keep the split deterministic and fail if reruns unexpectedly change outputs.
 
 **Acceptance:** train/validation/evaluation manifests are complete, reproducible and free of prohibited group leakage.
