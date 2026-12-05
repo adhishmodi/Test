@@ -252,7 +252,7 @@ These decisions approve the research direction and documentation only. Dataset v
 - **Rationale:** The owner wants to use the existing Kaggle-hosted dataset directly from Colab and execute GitHub-hosted notebooks without downloading the dataset to a local computer or Google Drive.
 - **Consequences:** Colab notebooks retrieve the dataset through Kaggle API credentials stored in Colab Secrets. Dataset files live in temporary Colab runtime storage and may need to be downloaded again after a runtime reset. Every Colab-ready notebook must include an Open in Colab badge that targets its GitHub `main`-branch path.
 - **Security:** Never hardcode or print Kaggle/GitHub credentials. Do not commit datasets, raw media, archives, model weights, checkpoints or caches.
-- **Boundary:** Dataset validation comes before class mapping, preprocessing, model selection and training. This workflow decision does not claim that dataset license, class taxonomy, coordinate semantics or split definitions have been validated.
+- **Boundary:** Dataset validation comes before class mapping, preprocessing, model selection and training. Subsequent Notebook 02/03 execution reviewed on 2026-12-05 established the observed class taxonomy, full annotation/image integrity results and conversion accounting. Kaggle mirror terms, upstream coordinate semantics and source grouping/official split definitions remain pending.
 
 
 ## ADR-028 — MIO-TCD class mapping and internal split policy
