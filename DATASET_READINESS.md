@@ -7,7 +7,7 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Notebooks 01–03 executed/reviewed; split metadata review and visual QA remain |
+| Status | Notebooks 01–03 executed/reviewed; Notebook 04 created, execution pending; visual QA remains |
 | Last reviewed | 2026-12-05 |
 
 ## 1. Dataset selection and source validation evidence
@@ -104,7 +104,7 @@ The first Notebook 03 output ZIP was superseded. The corrected Notebook 03 now l
 - All inspected image paths were dataset-relative POSIX paths; no absolute paths or backslashes.
 - All normalized values inspected were finite and within [0,1].
 
-**Status:** corrected Notebook 03 output reviewed for this dataset snapshot. PR #18 adds final path/normalized-value/source-class assertions and summary fields; rerun Notebook 03 after merging PR #18 before treating the latest notebook revision as fully executed. Split and visual-QA gates also remain.
+**Status:** corrected Notebook 03 and its final guard additions were executed; the latest output ZIP was reviewed on 2026-12-05. The assertions for relative paths, normalized values and complete source-class coverage passed. These results apply to the supplied Kaggle dataset snapshot. Split and visual-QA gates remain.
 
 ## 5. Split and leakage policy
 
@@ -115,7 +115,7 @@ The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
 - This is not an official benchmark split.
 - No camera/sequence grouping metadata has yet been established.
 
-Before Notebook 04 is designed or created, inspect all source metadata and documentation for official split, camera, sequence or temporal grouping. If grouping metadata exists, the split must be group-aware. If it does not, retain the documented image-level leakage limitation. Notebook 02 and corrected Notebook 03 outputs have been reviewed. Manifest generation remains blocked until the source README/CSV metadata and grouping semantics are inspected and documented.
+Notebook 04 has been created with a mandatory source-metadata gate. At execution it inspects README.txt and every source CSV header/sample, records checksums and detects possible camera/sequence/video/group fields. If grouping candidates, explicit README grouping references, or README references to official/train/test/validation splits are found, it exports the evidence report and skips manifest generation until their meaning is reviewed. Only when those metadata gates pass does it use the versioned deterministic image-level hash policy and record that related frames may cross partitions. Notebook 04 execution and output review are pending.
 
 ## 6. License and provenance
 
@@ -149,8 +149,8 @@ This project record is not legal advice.
 | Full-corpus annotation/image audit | Executed and reviewed 2026-12-05 |
 | Approved class mapping | Complete and versioned |
 | Corrected class conversion | Executed and reviewed 2026-12-05 |
-| Source metadata and grouping inspection | Pending |
-| Deterministic split manifests | Not started |
+| Source metadata and grouping inspection | Notebook 04 runtime review pending |
+| Deterministic split manifests | Notebook 04 created; execution/output review pending |
 | Visual QA | Pending |
 | Model training authorization | Not granted by this data-readiness record |
 
