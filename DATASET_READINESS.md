@@ -104,7 +104,7 @@ The first Notebook 03 output ZIP was superseded. The corrected Notebook 03 now l
 - All inspected image paths were dataset-relative POSIX paths; no absolute paths or backslashes.
 - All normalized values inspected were finite and within [0,1].
 
-**Status:** corrected Notebook 03 executed and output reviewed; the supplied ZIP is accepted for this dataset snapshot, subject to split and visual-QA gates.
+**Status:** corrected Notebook 03 output reviewed for this dataset snapshot. PR #18 adds final path/normalized-value/source-class assertions and summary fields; rerun Notebook 03 after merging PR #18 before treating the latest notebook revision as fully executed. Split and visual-QA gates also remain.
 
 ## 5. Split and leakage policy
 
