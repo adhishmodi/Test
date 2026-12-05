@@ -8,7 +8,7 @@ All notebooks in this directory are designed to open directly from GitHub in Goo
 |---|---|---|
 | [01 — MIO-TCD dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, class counts, image references, sampled checks and visual preview | Executed; output reviewed 2026-12-03 |
 | [02 — MIO-TCD source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Executed; output reviewed 2026-12-05 |
-| [03 — Class mapping and annotation conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config and convert valid mapped boxes to normalized XYWH | Corrected; executed and output reviewed 2026-12-05 |
+| [03 — Class mapping and annotation conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config and convert valid mapped boxes to normalized XYWH | Corrected; output reviewed 2026-12-05; final guard additions in PR #18 pending rerun |
 | 04 — Deterministic split manifests | Inspect source metadata and create reproducible train/validation/holdout manifests | Planned; not created |
 | 05 — Visual QA and export | Compare source/converted overlays and package visual QA evidence | Planned; not created |
 
