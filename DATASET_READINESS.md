@@ -7,7 +7,7 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Notebooks 01–03 executed/reviewed; Notebook 04 created, execution pending; visual QA remains |
+| Status | Notebooks 01–03 executed/reviewed; Notebook 04 executed and blocked pending official split-semantics review; Notebook 05 created, execution pending |
 | Last reviewed | 2026-12-05 |
 
 ## 1. Dataset selection and source validation evidence
