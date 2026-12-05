@@ -52,7 +52,7 @@ Full-corpus image resolution, decode, finite-coordinate, positive-area, bounds a
 
 The versioned internal policy uses deterministic image-level hashing with 80/10/10 train/validation/holdout ratios and seed mio-tcd-p5-3-v1. It is not an official benchmark split. Camera/sequence/temporal grouping has not yet been established.
 
-Notebook 04 is now documented and created. At runtime it inspects README.txt and all source CSV schemas before assigning splits. If potential grouping identifiers, explicit README grouping references, or README references to official/train/test/validation splits are found, it stops and exports a metadata report for review. Only when those metadata gates pass does it apply the approved deterministic image-level policy and record the remaining related-frame leakage limitation. Notebook 04 has not yet been executed; the metadata result is therefore not yet established.
+Notebook 04 was executed and its output ZIP reviewed on 2026-12-05. The metadata report covered `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`. It found no grouping-column candidates or explicit README grouping mentions. It did find README references describing 110,000 training images and 27,743 testing images, so manifest generation was correctly blocked pending review of the official split semantics and how those pools map to image files. The output's reason string inaccurately says grouping metadata was detected; this PR corrects the explanation and requires a rerun after merge. Do not use the companion `your_result_*.csv` files as ground truth or create internal splits until official membership is understood.
 
 ## 6. License and provenance
 
