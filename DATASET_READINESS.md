@@ -132,7 +132,7 @@ The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC
 
 This project record is not legal advice.
 
-## 7. Data handling
+## 8. Data handling
 
 - Keep the original dataset on Kaggle.
 - Download into temporary Colab storage under /content.
