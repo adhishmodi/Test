@@ -12,7 +12,7 @@ Start with [Notebook 01 — dataset validation](https://colab.research.google.co
 
 1. **Notebook 01 — Dataset validation:** executed and reviewed.
 2. **Notebook 02 — Source inventory and full annotation audit:** executed; full-corpus output ZIP reviewed 2026-12-05.
-3. **Notebook 03 — Approved class mapping and annotation conversion:** corrected implementation executed; output ZIP reviewed 2026-12-05. All 11 source labels are accounted for, including work_van → truck; paths are dataset-relative and row accounting passes.
+3. **Notebook 03 — Approved class mapping and annotation conversion:** corrected implementation executed; output ZIP reviewed 2026-12-05; final guard additions in PR #18 require one rerun after merge. All 11 source labels are accounted for, including work_van → truck; paths are dataset-relative and row accounting passes.
 4. **Notebook 04 — Deterministic split manifests:** planned, not created. Inspect source README/CSV metadata and grouping fields, then document the notebook contract before creation.
 5. **Notebook 05 — Visual QA and export:** planned only.
 6. **Notebook 06 — Detector environment and smoke test:** later model-compatibility stage.
