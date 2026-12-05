@@ -1,23 +1,36 @@
 # Colab notebooks
 
-All notebooks in this directory are designed to open directly from GitHub in Google Colab. Each notebook must include the standard Colab badge pointing to its `main`-branch path.
+All notebooks in this directory are designed to open directly from GitHub in Google Colab. Each notebook must include a Colab badge pointing to its GitHub main-branch path.
 
-## Notebook sequence
+## Approved notebook sequence
 
 | Notebook | Purpose | Status |
 |---|---|---|
-| [01 — MIO-TCD dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Download the Kaggle-hosted dataset into Colab, inspect annotations/images, export validation report | Executed; output reviewed 2026-12-03 |
-| [02 — MIO-TCD annotation preprocessing](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Inventory source files and run the full image-reference/decode/bounds audit | Implemented; awaiting Colab execution |
+| [01 — MIO-TCD dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, class counts, image references, sampled checks and visual preview | Executed; output reviewed 2026-12-03 |
+| [02 — MIO-TCD source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Implemented; Colab execution pending |
+| [03 — Class mapping and annotation conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config and convert valid mapped boxes to normalized XYWH | Correction in progress; previous output not accepted |
+| 04 — Deterministic split manifests | Inspect source metadata and create reproducible train/validation/holdout manifests | Planned; not created |
+| 05 — Visual QA and export | Compare source/converted overlays and package visual QA evidence | Planned; not created |
 
-## Workflow
+Detector environment verification and baseline training are later steps documented in TRAINING_PLAN.md. They are not part of P5.3.
+
+## Notebook creation gate
+
+Before creating or renumbering a notebook, inspect README.md, this index, TRAINING_PLAN.md, the active phase plan, adjacent notebooks, source metadata, configuration files, utilities and tests. Document the new notebook's purpose, prerequisites, inputs, outputs, execution order and acceptance criteria first. Do not create a notebook just because its number is next.
+
+## Execution workflow
 
 - Kaggle is the dataset host.
-- Colab is the notebook execution environment.
-- GitHub stores notebook source, scripts and reviewed documentation.
-- Do not commit datasets, raw media, credentials, weights or checkpoints.
-- Colab runtime files are temporary unless explicitly copied to an approved persistent store.
-- Add a Colab badge to every new notebook:
+- Google Colab is the notebook execution environment.
+- GitHub stores notebook source, utilities, tests and documentation.
+- Do not commit datasets, raw media, credentials, full derived labels, weights or checkpoints.
+- Colab runtime files are temporary unless copied to approved private storage.
+- Every new Colab notebook must include this badge pattern, updated to its exact GitHub path:
 
-```markdown
+\`\`\`markdown
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/adhishmodi/Test/blob/main/path/to/notebook.ipynb)
-```
+\`\`\`
+
+## Output review
+
+For each executed notebook, download its documented output ZIP from Colab and attach it in the project conversation. The notebook is not marked complete until outputs, row accounting, checksums and relevant visual evidence have been reviewed.
