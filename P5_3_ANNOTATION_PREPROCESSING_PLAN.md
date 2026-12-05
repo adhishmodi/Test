@@ -169,7 +169,7 @@ Notebook 04 is implemented at notebooks/colab/04_mio_tcd_split_manifests.ipynb.
 
 - Inspect every README file and all source CSV schemas, sample rows, row counts and SHA-256 checksums before assignment.
 - Detect potential camera, sequence, video, clip, recording or group identifiers in CSV headers and explicit README references.
-- If a grouping candidate is found, export the metadata evidence and stop before creating manifests; review the image-to-group relationship and update the contract first.
+- If grouping candidates, explicit README grouping references or official train/test/validation split references are found, export the metadata evidence and stop before creating manifests; review the source semantics and update the contract first.
 - If no explicit grouping key/reference is found, apply the versioned deterministic image-level SHA-256 assignment using the approved 80/10/10 ratios and seed.
 - Include every uniquely resolved image with source annotations, including images with zero target-class objects; report those negative images explicitly.
 - Ensure every image appears in exactly one partition and that image IDs and paths are unique.
