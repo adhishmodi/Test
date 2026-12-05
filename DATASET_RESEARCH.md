@@ -52,7 +52,7 @@ Full-corpus image resolution, decode, finite-coordinate, positive-area, bounds a
 
 The versioned internal policy uses deterministic image-level hashing with 80/10/10 train/validation/holdout ratios and seed mio-tcd-p5-3-v1. It is not an official benchmark split. Camera/sequence/temporal grouping has not yet been established.
 
-Before creating Notebook 04, inspect all source files, documentation and metadata. Prefer group-aware splitting if related-frame metadata exists. Otherwise use the approved image-level policy and clearly report its leakage limitation. The Notebook 02 audit and corrected Notebook 03 outputs have now been reviewed; manifest generation remains gated on source metadata/grouping review and a documented Notebook 04 contract.
+Notebook 04 is now documented and created. At runtime it inspects README.txt and all source CSV schemas before assigning splits. If potential grouping identifiers or explicit README grouping references are found, it stops and exports a metadata report for review. If no explicit grouping key is found, it applies the approved deterministic image-level policy and records the remaining related-frame leakage limitation. Notebook 04 has not yet been executed; the metadata result is therefore not yet established.
 
 ## 6. License and provenance
 
