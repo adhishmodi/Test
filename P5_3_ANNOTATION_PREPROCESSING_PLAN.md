@@ -204,8 +204,8 @@ Keep full-corpus artifacts in temporary Colab storage or approved private storag
 - annotations_normalized_xywh.csv
 - target_annotation_rejections.csv
 - preprocessing_summary.json
-- split manifests (after Notebook 04)
-- visual QA contact sheet (after Notebook 05)
+- split manifests (only after official split semantics are resolved in Notebook 04)
+- visual QA contact sheet and per-image comparisons (Notebook 05)
 - artifact_manifest.json
 
 GitHub may store notebooks, source code, tests, approved configuration, documentation and small curated non-sensitive summaries. Never commit dataset images, original archives, full derived labels, weights, credentials or caches.
