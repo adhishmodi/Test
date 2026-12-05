@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5.3 — Annotation preprocessing |
-| Status | Batches 1–4 executed/reviewed; batches 5–6 remain |
+| Status | Batches 1–4 executed/reviewed; Notebook 04 implemented for batch 5; batch 5 execution/review and batch 6 remain |
 | Active dataset | MIO-TCD Localization |
 | Execution | Google Colab |
 | Source host | Kaggle |
@@ -111,9 +111,9 @@ These results apply to the supplied Kaggle dataset snapshot. Keep full derived l
 |---|---|---|---|
 | 01 | Dataset validation | Initial schema, class, image-reference and sampled visual checks | Executed and reviewed |
 | 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Executed; output reviewed 2026-12-05 |
-| 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; output reviewed 2026-12-05; final guard additions in PR #18 pending rerun |
-| 04 | Deterministic split manifests | Inspect metadata and create reproducible image/group-level manifests | Planned; not created |
-| 05 | Visual QA and export | Compare source and converted overlays and produce review package | Planned; not created |
+| 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; final guard assertions executed and latest output reviewed 2026-12-05 |
+| 04 | Metadata review and deterministic split manifests | Inspect README and all CSV schemas; generate reproducible manifests only if grouping review passes | Created; execution/output review pending |
+| 05 | Visual QA and export | Compare source and converted overlays and produce review package | Planned; waits for reviewed Notebook 04 manifests |
 
 The detector environment smoke test and baseline training are separate later steps in TRAINING_PLAN.md.
 
@@ -163,16 +163,20 @@ The detector environment smoke test and baseline training are separate later ste
 
 **Acceptance:** converted + rejected mapped + ignored rows equals source annotation rows; no unknown labels; no absolute runtime paths; checksums are exported.
 
-### Batch 5 — Split manifests
+### Batch 5 — Source metadata review and split manifests
 
-- Inspect source metadata again before assignment.
-- Prefer group-aware assignment if camera/sequence/time metadata is found.
-- Otherwise use the approved deterministic image-level hash policy.
-- Ensure every image appears in exactly one partition.
-- Report image/object counts by split and class.
-- Record seed, mapping version, source checksum and manifest checksum.
+Notebook 04 is implemented at notebooks/colab/04_mio_tcd_split_manifests.ipynb.
 
-**Acceptance:** manifests are reproducible and leakage limitations are explicitly documented.
+- Inspect every README file and all source CSV schemas, sample rows, row counts and SHA-256 checksums before assignment.
+- Detect potential camera, sequence, video, clip, recording or group identifiers in CSV headers and explicit README references.
+- If a grouping candidate is found, export the metadata evidence and stop before creating manifests; review the image-to-group relationship and update the contract first.
+- If no explicit grouping key/reference is found, apply the versioned deterministic image-level SHA-256 assignment using the approved 80/10/10 ratios and seed.
+- Include every uniquely resolved image with source annotations, including images with zero target-class objects; report those negative images explicitly.
+- Ensure every image appears in exactly one partition and that image IDs and paths are unique.
+- Report image/object counts by split and target class.
+- Record source, mapping, policy and manifest checksums.
+
+**Acceptance:** metadata review is captured; manifests are deterministic and mutually exclusive; image accounting is complete; leakage limitations are explicit. Notebook 04 code is committed, but Colab execution and output review remain pending.
 
 ### Batch 6 — Visual QA and export
 
