@@ -68,7 +68,7 @@ The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC
 
 Do not redistribute source images, archives, full derived labels or trained weights until the applicable terms are confirmed. Dataset licensing and software/model licensing are separate checks.
 
-## 7. Data handling
+## 8. Data handling
 
 Keep MIO-TCD on Kaggle and download it to temporary Colab storage. GitHub stores code, notebooks, tests, configuration and reviewed documentation. Do not commit dataset files, raw media, full derived labels, model weights, checkpoints, credentials or caches. Google Drive is not required by the active workflow.
 
