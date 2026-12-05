@@ -99,8 +99,6 @@ For completed training runs, retain curated artifacts such as metrics.json, trai
 
 Never fabricate metrics or predictions. The object-level confusion matrix/report is diagnostic and does not replace detector AP/mAP. Never upload datasets, raw media, weights, checkpoints, credentials or caches to GitHub.
 
-## 8. Current status
-
 ## 8. Notebook 02 and Notebook 03 execution evidence (2026-12-05)
 
 Notebook 02 full-corpus audit:
