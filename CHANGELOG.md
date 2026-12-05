@@ -6,7 +6,7 @@
 - Verified exact row accounting (313,961 + 5 + 37,583 = 351,549), all 11 source classes, including work_van → truck, dataset-relative POSIX image paths and normalized values within [0,1].
 - Updated project documentation to mark Notebooks 02 and 03 executed/reviewed.
 - Notebook 04 remains planned only; source README/CSV metadata and grouping semantics must be inspected and documented before notebook creation.
-- No split manifests, detector training or model evaluation were performed.
+- No split manifests, detector training or model evaluation were performed. The final Notebook 03 assertions added in PR #18 still require a Colab rerun after merge.
 
 ## 2026-12-05 — P5.3 documentation and Notebook 03 correction
 - Reconciled the notebook sequence across README, notebook index, training plan and P5.3 plan.
