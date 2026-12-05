@@ -11,9 +11,9 @@ Start with [Notebook 01 — dataset validation](https://colab.research.google.co
 ### Notebook sequence
 
 1. **Notebook 01 — Dataset validation:** executed and reviewed.
-2. **Notebook 02 — Source inventory and full annotation audit:** implemented; Colab execution and output review pending.
-3. **Notebook 03 — Approved class mapping and annotation conversion:** correction in progress; the previous output is not accepted because it used a conflicting class mapping and non-portable image paths.
-4. **Notebook 04 — Deterministic split manifests:** planned only; do not create until Notebook 02 metadata inspection and corrected Notebook 03 outputs are reviewed.
+2. **Notebook 02 — Source inventory and full annotation audit:** executed; full-corpus output ZIP reviewed 2026-12-05.
+3. **Notebook 03 — Approved class mapping and annotation conversion:** corrected implementation executed; output ZIP reviewed 2026-12-05; final guard additions in PR #18 require one rerun after merge. All 11 source labels are accounted for, including work_van → truck; paths are dataset-relative and row accounting passes.
+4. **Notebook 04 — Deterministic split manifests:** planned, not created. Inspect source README/CSV metadata and grouping fields, then document the notebook contract before creation.
 5. **Notebook 05 — Visual QA and export:** planned only.
 6. **Notebook 06 — Detector environment and smoke test:** later model-compatibility stage.
 7. **Notebook 07 — Baseline training and evaluation:** blocked until data, split, model and license gates pass.

@@ -29,7 +29,7 @@ Notebook 01 inspected MIO-TCD-Localization/gt_train.csv and its output ZIP was r
 - 12 visual previews.
 - 11 observed source labels.
 
-The sample dimension audit is not a full-corpus audit. Notebook 02 implements the full annotation-to-image audit but has not yet been executed and reviewed by the owner.
+The sample dimension audit is not a full-corpus audit. Notebook 02 was subsequently executed and its full-corpus output ZIP reviewed on 2026-12-05: 351,549 rows; 110,000/110,000 annotated IDs resolved; 137,743 images discovered; zero decode errors; 351,544 valid rows and five zero-area invalid rows.
 
 ## 3. Approved class taxonomy
 
@@ -40,19 +40,19 @@ The project mapping is versioned in configs/data/mio_tcd_class_mapping.json:
 - pickup_truck, articulated_truck, single_unit_truck and work_van → truck
 - motorized_vehicle, pedestrian, non-motorized_vehicle and bicycle → explicit ignore
 
-All 11 observed source labels must be accounted for. The earlier Notebook 03 run ignored work_van and is superseded; its outputs are not accepted. The corrected Notebook 03 must load the configuration rather than duplicate mapping logic.
+All 11 observed source labels must be accounted for. The first Notebook 03 run ignored work_van and is superseded. The corrected Notebook 03 loads the canonical configuration and maps work_van to truck. Its 2026-12-05 output was reviewed: 313,961 converted target objects, five rejected mapped rows, 37,583 ignored rows, with exact source-row accounting.
 
 ## 4. Coordinate and integrity status
 
 The current audit utility records pixel_xyxy_exclusive as the operational coordinate mode. The upstream loader/source implementation has not yet been independently inspected, so this convention must not be described as independently confirmed by the original dataset loader.
 
-Full-corpus image resolution, decode, finite-coordinate, positive-area, bounds and duplicate checks are implemented in Notebook 02/shared audit utility. Colab execution and output review remain pending.
+Full-corpus image resolution, decode, finite-coordinate, positive-area, bounds and duplicate checks were executed and reviewed in Notebook 02 on 2026-12-05. The supplied audit recorded zero unresolved IDs and zero decode errors; five zero-area rows were preserved as invalid diagnostics.
 
 ## 5. Splits and leakage
 
 The versioned internal policy uses deterministic image-level hashing with 80/10/10 train/validation/holdout ratios and seed mio-tcd-p5-3-v1. It is not an official benchmark split. Camera/sequence/temporal grouping has not yet been established.
 
-Before creating Notebook 04, inspect all source files, documentation and metadata. Prefer group-aware splitting if related-frame metadata exists. Otherwise use the approved image-level policy and clearly report its leakage limitation. Do not generate split manifests before the corrected Notebook 03 outputs and Notebook 02 audit are reviewed.
+Before creating Notebook 04, inspect all source files, documentation and metadata. Prefer group-aware splitting if related-frame metadata exists. Otherwise use the approved image-level policy and clearly report its leakage limitation. The Notebook 02 audit and corrected Notebook 03 outputs have now been reviewed; manifest generation remains gated on source metadata/grouping review and a documented Notebook 04 contract.
 
 ## 6. License and provenance
 

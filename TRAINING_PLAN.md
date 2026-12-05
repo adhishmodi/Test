@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | P5.3 data preparation in progress; training blocked |
+| Status | Notebooks 01–03 executed/reviewed; split and visual QA remain; training blocked |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
@@ -18,9 +18,9 @@
 3. Add KAGGLE_USERNAME and KAGGLE_KEY to Colab Secrets. Never place credentials in notebook source or outputs.
 4. Download the dataset into temporary /content storage. Do not copy the dataset to GitHub or require Google Drive.
 5. Execute Notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
-6. Execute Notebook 02 and review the full source inventory and annotation/image audit. **Pending.**
-7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Correction pending; previous output rejected.**
-8. Inspect source metadata and grouping before implementing deterministic split manifests in Notebook 04.
+6. Execute Notebook 02 and review the full source inventory and annotation/image audit. **Completed; output reviewed 2026-12-05.**
+7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; output reviewed 2026-12-05.**
+8. Inspect source README/CSV metadata and grouping fields before designing Notebook 04. **Next gate; document the notebook contract before creating it.**
 9. Complete visual QA in Notebook 05.
 10. Revalidate the detector environment and perform a one-batch smoke test in Notebook 06 only after data gates pass.
 11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch.
@@ -32,8 +32,8 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | Notebook | Purpose | Status |
 |---|---|---|
 | [01 — Dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, annotation counts, image references, sampled checks and visual preview | Executed; output reviewed |
-| [02 — Source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Implemented; Colab execution pending |
-| [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Correction in progress; previous output not accepted |
+| [02 — Source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Executed; full output reviewed 2026-12-05 |
+| [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; output reviewed 2026-12-05; final guard additions in PR #18 pending rerun |
 | 04 — Deterministic split manifests | Inspect source metadata, then generate reproducible train/validation/holdout manifests | Planned; not created |
 | 05 — Visual QA and export | Compare source and converted boxes, render class/edge-case previews and package a report | Planned; not created |
 | 06 — Detector environment and smoke test | Verify YOLOX-S package/checkpoint/license and run one-batch forward/loss/backward | Blocked on data gates and separate approval |
@@ -99,6 +99,26 @@ For completed training runs, retain curated artifacts such as metrics.json, trai
 
 Never fabricate metrics or predictions. The object-level confusion matrix/report is diagnostic and does not replace detector AP/mAP. Never upload datasets, raw media, weights, checkpoints, credentials or caches to GitHub.
 
-## 8. Current status
+## 8. Notebook 02 and Notebook 03 execution evidence (2026-12-05)
 
-**Next action:** complete and review Notebook 02, then execute the corrected Notebook 03. Do not create Notebook 04 or begin training until those outputs and source metadata have been reviewed.
+Notebook 02 full-corpus audit:
+- 351,549 source annotation rows; 110,000 unique annotated image IDs; 137,743 image files discovered.
+- 110,000/110,000 annotated image IDs resolved uniquely; zero unresolved IDs and zero image decode errors.
+- 351,544 valid rows and five invalid rows, all reason-coded as zero_or_negative_area.
+- No duplicate annotation rows in the supplied audit CSV.
+
+Notebook 03 conversion:
+- 313,961 target annotations converted across 107,859 unique images.
+- 5 mapped target annotations rejected; 37,583 source rows explicitly ignored.
+- Exact accounting: 313,961 + 5 + 37,583 = 351,549 source rows.
+- Target counts: car 233,494; motorcycle 1,837; bus 10,598; truck 68,032.
+- All 11 source labels are represented; work_van contributes 8,709 truck annotations.
+- Image paths are dataset-relative POSIX paths; no absolute paths or backslashes were found.
+- All normalized values inspected were finite and within [0,1].
+- Mapping version 1.0.0 and SHA-256 checksums are recorded in preprocessing_summary.json.
+
+These results apply to the supplied dataset snapshot. Keep full derived labels and ZIPs private.
+
+## 9. Current status
+
+**Next action:** inspect README.txt and all relevant CSV metadata for camera, sequence, temporal or official-split information. Document the Notebook 04 contract before creating it. Do not begin detector training.

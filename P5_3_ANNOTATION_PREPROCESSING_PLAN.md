@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5.3 — Annotation preprocessing |
-| Status | Approved data decisions; implementation in progress |
+| Status | Batches 1–4 executed/reviewed; batches 5–6 remain |
 | Active dataset | MIO-TCD Localization |
 | Execution | Google Colab |
 | Source host | Kaggle |
@@ -85,11 +85,33 @@ Before manifest generation, inspect all source metadata. If camera/sequence/temp
 
 ## 4. Notebook and implementation sequence
 
+### Reviewed execution results (2026-12-05)
+
+**Notebook 02 — full audit**
+- 351,549 annotation rows; 110,000 unique annotated image IDs; 137,743 discovered image files.
+- 110,000 annotated IDs resolved uniquely; zero unresolved IDs and zero image decode errors.
+- 351,544 valid annotation rows; five invalid rows, all reason-coded zero_or_negative_area.
+- No duplicate annotation rows in the supplied audit CSV.
+
+**Notebook 03 — corrected mapping and conversion**
+- 313,961 target annotations converted across 107,859 unique images.
+- Five mapped rows rejected; 37,583 source rows explicitly ignored.
+- Exact accounting: converted + rejected + ignored = 351,549 source rows.
+- Converted target counts: car 233,494; motorcycle 1,837; bus 10,598; truck 68,032.
+- All 11 source labels are represented. The four truck source labels include 8,709 work_van rows.
+- Image paths are dataset-relative POSIX paths; no absolute paths or backslashes were found.
+- Normalized values inspected were finite and within [0,1].
+- Preprocessing summary includes SHA-256 checksums for source annotation, mapping configuration and generated outputs.
+
+These results apply to the supplied Kaggle dataset snapshot. Keep full derived labels and ZIPs out of public GitHub.
+
+
+
 | Order | Notebook / component | Purpose | Status |
 |---|---|---|---|
 | 01 | Dataset validation | Initial schema, class, image-reference and sampled visual checks | Executed and reviewed |
-| 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Implemented; Colab execution pending |
-| 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Correction in progress |
+| 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Executed; output reviewed 2026-12-05 |
+| 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; output reviewed 2026-12-05; final guard additions in PR #18 pending rerun |
 | 04 | Deterministic split manifests | Inspect metadata and create reproducible image/group-level manifests | Planned; not created |
 | 05 | Visual QA and export | Compare source and converted overlays and produce review package | Planned; not created |
 
