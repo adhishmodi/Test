@@ -226,13 +226,14 @@ These decisions approve the research direction and documentation only. Dataset v
 
 ## ADR-025 — Replace the active training dataset with MIO-TCD Localization
 
-- **Status:** Owner-approved dataset change; readiness validation pending
+- **Status:** Owner-approved dataset change; source inventory, full annotation audit and four-class conversion executed/reviewed 2026-12-05; split/license-source gates remain
 - **Decision date:** 2026-12-02
 - **Decision:** Use MIO-TCD Localization as the active dataset for ML Project 2, replacing BDD100K.
 - **Evidence currently inspected:** The Kaggle notebook references the dataset jimenavargasvega/mio-tcd-localization-para-entrenar, a MIO-TCD-Localization directory and a gt_train.csv reader with fields image_id, class, xmin, ymin, xmax, ymax.
-- **Not yet verified:** Dataset license and usage terms, exact class taxonomy and counts, mapping to project classes, annotation coordinate semantics, split definitions, image integrity and dataset readiness.
+- **Verified on 2026-12-05:** 351,549 source annotation rows, 110,000 annotated image IDs, 137,743 images, full audit with zero unresolved IDs/decode errors, five zero-area invalid boxes, all 11 source labels, approved four-class conversion and complete row accounting.
+- **Still pending:** Kaggle mirror terms, upstream loader confirmation of coordinate semantics, official split/grouping metadata and visual QA.
 - **Consequences:** BDD100K-specific class mappings, licensing assumptions and split rules are historical and must not be reused for MIO-TCD. Revalidate the YOLOX-S candidate and its data conversion against MIO-TCD before training. Do not claim training/evaluation completion until real logs and metrics exist.
-- **Follow-up:** Complete MIO-TCD readiness and annotation-validation work before the first training run.
+- **Follow-up:** Inspect source metadata/grouping before split generation, complete visual QA, verify applicable license terms and revalidate the detector baseline before any training run.
 
 ## ADR-026 — Standardize Kaggle experiment artifacts
 
@@ -256,13 +257,13 @@ These decisions approve the research direction and documentation only. Dataset v
 
 ## ADR-028 — MIO-TCD class mapping and internal split policy
 
-- **Status:** Owner-approved data decisions; implementation and source verification gates remain
+- **Status:** Owner-approved mapping implemented and conversion output reviewed; source grouping and split gates remain
 - **Decision date:** 2026-12-03
 - **Decision:** Use the four target classes car, motorcycle, bus and truck. Map car→car, motorcycle→motorcycle, bus→bus, pickup_truck→truck, articulated_truck→truck, single_unit_truck→truck and work_van→truck. Explicitly ignore motorized_vehicle, pedestrian, non-motorized_vehicle and bicycle.
 - **Class IDs:** car=0, motorcycle=1, bus=2, truck=3.
 - **Canonical configuration:** configs/data/mio_tcd_class_mapping.json, version 1.0.0.
 - **Split direction:** Use deterministic 80/10/10 image-level hashing with seed mio-tcd-p5-3-v1 only if source inspection finds no camera/sequence/temporal grouping metadata. This is an internal holdout, not an official benchmark split. Prefer group-aware splitting if grouping metadata exists.
 - **Rationale:** The four target classes match the approved project scope; all 11 observed source labels receive explicit handling and ignored objects remain accounted for.
-- **Consequences:** Every preprocessing notebook must load the canonical mapping rather than hardcode a separate taxonomy. Unknown source labels are fatal. Split manifests cannot be generated until source metadata is inspected and the audit/conversion outputs are reviewed.
+- **Consequences:** Every preprocessing notebook must load the canonical mapping rather than hardcode a separate taxonomy. Unknown source labels are fatal. The Notebook 02 audit and corrected Notebook 03 conversion outputs have been reviewed; split manifests remain blocked until source metadata/grouping is inspected.
 - **Limitations:** The operational coordinate mode pixel_xyxy_exclusive has not yet been independently confirmed against the upstream loader. The official MIO-TCD page states CC BY-NC-SA 4.0 and requests citation; the Kaggle mirror's independent terms remain unverified.
 - **Supersession:** This record clarifies the remaining data decisions after ADR-025's initial dataset selection. ADR-025 remains the historical record of the dataset change.
