@@ -252,3 +252,17 @@ These decisions approve the research direction and documentation only. Dataset v
 - **Consequences:** Colab notebooks retrieve the dataset through Kaggle API credentials stored in Colab Secrets. Dataset files live in temporary Colab runtime storage and may need to be downloaded again after a runtime reset. Every Colab-ready notebook must include an Open in Colab badge that targets its GitHub `main`-branch path.
 - **Security:** Never hardcode or print Kaggle/GitHub credentials. Do not commit datasets, raw media, archives, model weights, checkpoints or caches.
 - **Boundary:** Dataset validation comes before class mapping, preprocessing, model selection and training. This workflow decision does not claim that dataset license, class taxonomy, coordinate semantics or split definitions have been validated.
+
+
+## ADR-028 — MIO-TCD class mapping and internal split policy
+
+- **Status:** Owner-approved data decisions; implementation and source verification gates remain
+- **Decision date:** 2026-12-03
+- **Decision:** Use the four target classes car, motorcycle, bus and truck. Map car→car, motorcycle→motorcycle, bus→bus, pickup_truck→truck, articulated_truck→truck, single_unit_truck→truck and work_van→truck. Explicitly ignore motorized_vehicle, pedestrian, non-motorized_vehicle and bicycle.
+- **Class IDs:** car=0, motorcycle=1, bus=2, truck=3.
+- **Canonical configuration:** configs/data/mio_tcd_class_mapping.json, version 1.0.0.
+- **Split direction:** Use deterministic 80/10/10 image-level hashing with seed mio-tcd-p5-3-v1 only if source inspection finds no camera/sequence/temporal grouping metadata. This is an internal holdout, not an official benchmark split. Prefer group-aware splitting if grouping metadata exists.
+- **Rationale:** The four target classes match the approved project scope; all 11 observed source labels receive explicit handling and ignored objects remain accounted for.
+- **Consequences:** Every preprocessing notebook must load the canonical mapping rather than hardcode a separate taxonomy. Unknown source labels are fatal. Split manifests cannot be generated until source metadata is inspected and the audit/conversion outputs are reviewed.
+- **Limitations:** The operational coordinate mode pixel_xyxy_exclusive has not yet been independently confirmed against the upstream loader. The official MIO-TCD page states CC BY-NC-SA 4.0 and requests citation; the Kaggle mirror's independent terms remain unverified.
+- **Supersession:** This record clarifies the remaining data decisions after ADR-025's initial dataset selection. ADR-025 remains the historical record of the dataset change.

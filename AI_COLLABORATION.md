@@ -2,7 +2,7 @@
 ## Intelligent Traffic Monitoring System
 
 **Repository:** https://github.com/adhishmodi/Test  
-**Default branch:** `main`  
+**Default branch:** main  
 **Project owner:** Adhish  
 **Technical lead:** ChatGPT  
 **Frontend specialist:** Google AI Studio (Gemini)
@@ -49,13 +49,13 @@ Default ownership:
 
 **ChatGPT**
 - Root architecture, API, database, ML and training documents.
-- `backend/**`
+- backend/**
 - ML-related source and configuration.
 - Infrastructure, CI/CD and integration files.
 - Cross-cutting security and test configuration.
 
 **Google AI Studio**
-- `frontend/src/**`
+- frontend/src/**
 - Frontend-specific assets and components.
 - Frontend styles and UI-only configuration explicitly assigned in a task.
 
@@ -74,25 +74,24 @@ Approval for one batch does not authorize another batch or a merge/deployment.
 
 ## 6. Git workflow
 
-1. Inspect the latest `main` before beginning.
+1. Inspect the latest main before beginning.
 2. Create a task-specific feature branch.
 3. Keep the branch focused on one approved batch.
 4. Commit only approved, related changes.
-5. Open a pull request against `main`.
+5. Open a pull request against main.
 6. ChatGPT reviews the diff and coordinates checks.
 7. The project owner reviews and approves the merge.
-8. Never push directly to `main`, force-push over unrelated work, or merge automatically.
+8. Never push directly to main, force-push over unrelated work, or merge automatically.
 
 Suggested branch names:
-- `feature/chatgpt/<task>`
-- `feature/aistudio/<task>`
-- `docs/<task>`
-- `fix/<task>`
+- feature/chatgpt/<task>
+- feature/aistudio/<task>
+- docs/<task>
+- fix/<task>
 
 ## 7. Required task brief
 
 Every implementation task must state:
-
 - Task ID and objective.
 - Owner agent.
 - Current repository/branch baseline.
@@ -106,7 +105,15 @@ Every implementation task must state:
 
 If scope is unclear, stop and ask for clarification rather than guessing.
 
-## 8. Testing and review
+## 8. Notebook and data workflow
+
+Before creating or renumbering a notebook, inspect the current notebook index, training plan, active phase plan, adjacent notebooks, configuration files and supporting utilities/tests. First document the notebook's purpose, prerequisites, inputs, outputs, execution order and acceptance criteria. Only then implement it in an approved batch.
+
+Notebook numbering is not a substitute for dependency analysis. A notebook must not be created simply because a previous notebook has finished.
+
+The active workflow is Kaggle dataset hosting → Google Colab execution → GitHub code and documentation. Every Colab notebook must have a badge targeting its GitHub main-branch path. Keep datasets, raw media, full derived labels, credentials and model weights out of the public repository.
+
+## 9. Testing and review
 
 ChatGPT coordinates all testing, including AI Studio contributions.
 
@@ -123,17 +130,18 @@ Use automated checks and independent review where useful. The implementing agent
 
 Report each check as Passed, Failed, Blocked, Not executed or Not applicable.
 
-## 9. Documentation and decisions
+## 10. Documentation and decisions
 
-- `SRS.md` is the requirements baseline.
-- `ARCHITECTURE.md` is the approved architecture baseline.
-- `DECISIONS.md` records owner-approved architecture decisions.
+- SRS.md is the requirements baseline.
+- ARCHITECTURE.md is the approved architecture baseline.
+- DECISIONS.md records owner-approved architecture decisions.
 - Phase-specific design documents define their own approval status.
 - Update relevant documentation when an approved implementation changes behavior or decisions.
+- Keep README.md, notebooks/README.md, TRAINING_PLAN.md and phase plans aligned on notebook order and status.
 - Never silently change an approved decision.
 - Record unresolved decisions and their impact.
 
-## 10. Security and data rules
+## 11. Security and data rules
 
 - Never commit secrets, API keys, credentials or private environment files.
 - Do not commit datasets, uploaded media, generated videos or model weights without verified permission.
@@ -143,7 +151,7 @@ Report each check as Passed, Failed, Blocked, Not executed or Not applicable.
 - Verify dataset, package, model and weight licenses independently.
 - Do not claim unmeasured model accuracy, FPS or real-time performance.
 
-## 11. Handoff format
+## 12. Handoff format
 
 Every implementation handoff must include:
 1. Objective.
@@ -155,7 +163,7 @@ Every implementation handoff must include:
 7. Known limitations and risks.
 8. Decisions or approvals still required.
 
-## 12. Conflict resolution
+## 13. Conflict resolution
 
 If instructions conflict:
 1. Follow the project owner's latest explicit decision.

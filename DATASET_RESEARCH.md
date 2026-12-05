@@ -6,105 +6,74 @@
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | P5.3 decisions recorded; full source audit awaiting Colab execution |
-| Last updated | 2026-12-03 |
+| Status | P5.3 preprocessing in progress |
+| Last updated | 2026-12-05 |
 
-## 1. Project dataset requirements
+## 1. Dataset requirements
 
-The project targets urban-road vehicle detection for four application categories:
-- Car
-- Motorcycle
-- Bus
-- Truck
-
-The selected dataset must support defensible object-detection annotations, reproducible training/validation/evaluation splits, image integrity checks and usage terms compatible with the intended portfolio and public demonstration.
+The project targets urban-road vehicle detection for four application categories: car, motorcycle, bus and truck. The selected data must support object-detection annotations, reproducible splits, image integrity checks and documented usage terms.
 
 ## 2. Active dataset — MIO-TCD Localization
 
-**Owner decision:** MIO-TCD Localization replaces BDD100K as the active dataset.
+**Owner decision:** MIO-TCD Localization replaced BDD100K as the active dataset on 2026-12-02.
 
 Kaggle source: [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar)
 
-The executed Colab notebook inspected `MIO-TCD-Localization/gt_train.csv`. The owner supplied the generated ZIP on 2026-12-03; its summary artifacts were reviewed and are documented in [DATASET_READINESS.md](DATASET_READINESS.md).
-
-### 2.1 Observed validation results
-
+Notebook 01 inspected MIO-TCD-Localization/gt_train.csv and its output ZIP was reviewed on 2026-12-03:
 - 351,549 annotation rows.
 - 110,000 unique annotated image IDs.
-- 137,743 image files discovered by the notebook.
+- 137,743 image files discovered.
 - 0 missing or ambiguous annotated image IDs.
-- 5 invalid/zero-area boxes; all five have zero width or zero height.
-- 1,000 images in the dimension/decode sample, with 0 reported sample issues.
-- 12 annotated preview images generated.
-- 11 observed source classes.
+- 5 zero-area boxes.
+- 1,000 sampled image dimension/decode checks with 0 sample issues.
+- 12 visual previews.
+- 11 observed source labels.
 
-The 1,000-image check is a sample, not a full dataset image audit. The source includes at least two sampled image sizes (720×480 and 342×228). The report's aggregate coordinate maxima do not prove that every annotation is within its corresponding image bounds. A complete annotation-to-image dimension join is required.
+The sample dimension audit is not a full-corpus audit. Notebook 02 implements the full annotation-to-image audit but has not yet been executed and reviewed by the owner.
 
-### 2.2 Actual source taxonomy
+## 3. Approved class taxonomy
 
-| Source class | Object count |
-|---|---:|
-| car | 233,497 |
-| pickup_truck | 44,283 |
-| motorized_vehicle | 25,845 |
-| bus | 10,598 |
-| articulated_truck | 9,301 |
-| work_van | 8,709 |
-| pedestrian | 7,128 |
-| single_unit_truck | 5,741 |
-| non-motorized_vehicle | 2,350 |
-| bicycle | 2,260 |
-| motorcycle | 1,837 |
-| **Total** | **351,549** |
+The project mapping is versioned in configs/data/mio_tcd_class_mapping.json:
+- car → car
+- motorcycle → motorcycle
+- bus → bus
+- pickup_truck, articulated_truck, single_unit_truck and work_van → truck
+- motorized_vehicle, pedestrian, non-motorized_vehicle and bicycle → explicit ignore
 
-The approved mapping is stored in `configs/data/mio_tcd_class_mapping.json`: work vans join trucks; generic `motorized_vehicle`, pedestrians, bicycles and non-motorized vehicles are explicitly ignored. Ignored classes remain accounted for in reports.
+All 11 observed source labels must be accounted for. The earlier Notebook 03 run ignored work_van and is superseded; its outputs are not accepted. The corrected Notebook 03 must load the configuration rather than duplicate mapping logic.
 
-### 2.3 Still unverified
+## 4. Coordinate and integrity status
 
-- Kaggle mirror's independent terms (official MIO-TCD page states CC BY-NC-SA 4.0).
-- Official loader source cross-check for coordinate boundary semantics (operational pixel-XYXY-exclusive convention is recorded from the existing validator).
-- Full-corpus image dimensions and annotation bounds (P5.3 audit implemented; execution pending).
-- Official validation/test split definitions and camera/sequence grouping (not established; internal 80/10/10 image-level policy recorded with leakage caveat).
+The current audit utility records pixel_xyxy_exclusive as the operational coordinate mode. The upstream loader/source implementation has not yet been independently inspected, so this convention must not be described as independently confirmed by the original dataset loader.
 
-Do not reuse BDD100K class IDs, label schema, licensing assumptions or split policy for MIO-TCD.
+Full-corpus image resolution, decode, finite-coordinate, positive-area, bounds and duplicate checks are implemented in Notebook 02/shared audit utility. Colab execution and output review remain pending.
 
-### 2.4 Data handling
+## 5. Splits and leakage
 
-- Keep the original dataset on Kaggle.
-- Download into Colab `/content` only when needed.
-- Do not upload raw images, annotations, archives or model checkpoints to GitHub.
-- Do not require Google Drive for the current workflow.
-- Colab runtime resets discard temporary data; re-download when necessary.
-- Store only code, documentation and carefully reviewed summary artifacts in GitHub.
-- Keep the validation ZIP and any full-dataset derived labels out of Git unless a separate, license-aware artifact policy is approved.
+The versioned internal policy uses deterministic image-level hashing with 80/10/10 train/validation/holdout ratios and seed mio-tcd-p5-3-v1. It is not an official benchmark split. Camera/sequence/temporal grouping has not yet been established.
 
-## 3. Historical research — BDD100K
+Before creating Notebook 04, inspect all source files, documentation and metadata. Prefer group-aware splitting if related-frame metadata exists. Otherwise use the approved image-level policy and clearly report its leakage limitation. Do not generate split manifests before the corrected Notebook 03 outputs and Notebook 02 audit are reviewed.
 
-BDD100K was researched and previously selected in November 2026. The owner later replaced it with MIO-TCD Localization on 2026-12-02. BDD100K-specific category IDs, license interpretation, package checksums, annotation schema and split recommendations are historical and must not be applied to the active MIO-TCD dataset without a separate decision.
+## 6. License and provenance
 
-## 4. Model implications
+The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC-SA 4.0. It requests citation of Luo et al., “MIO-TCD: A new benchmark dataset for vehicle classification and localization” (2018).
 
-YOLOX-S was previously considered as the initial detector candidate. It is not yet confirmed as the final detector for MIO-TCD. Revalidate:
-- Exact training implementation and package version.
-- MIO-TCD annotation conversion and class ordering.
-- Checkpoint provenance and separate model/pretrained-data terms.
-- Colab runtime and GPU compatibility.
-- Pilot memory, speed and validation behavior.
+- Official page: https://tcd.miovision.com/challenge/dataset.html
+- Paper DOI: https://doi.org/10.1109/TIP.2018.2848705
+- Kaggle mirror terms remain independently unverified.
+
+Do not redistribute source images, archives, full derived labels or trained weights until the applicable terms are confirmed. Dataset licensing and software/model licensing are separate checks.
+
+## 7. Data handling
+
+Keep MIO-TCD on Kaggle and download it to temporary Colab storage. GitHub stores code, notebooks, tests, configuration and reviewed documentation. Do not commit dataset files, raw media, full derived labels, model weights, checkpoints, credentials or caches. Google Drive is not required by the active workflow.
+
+## 8. Historical BDD100K research
+
+BDD100K was researched and previously selected in November 2026. The owner replaced it with MIO-TCD Localization on 2026-12-02. BDD100K-specific category IDs, licensing assumptions, annotation schema and split recommendations are historical and must not be applied to MIO-TCD.
+
+## 9. Model implications
+
+YOLOX-S remains the approved initial detector baseline direction from ADR-024, but its exact checkpoint, package compatibility and license must be revalidated for this dataset and Colab environment. Do not start the detector smoke test or training until the data audit, conversion, split and license gates are passed.
 
 No detector training or evaluation has been completed.
-
-## 5. Dataset acceptance gates
-
-- [x] Dataset downloaded and validation notebook executed in Colab.
-- [ ] Source documentation and license/terms reviewed.
-- [ ] Annotation schema and coordinate semantics verified.
-- [x] Actual source classes and counts measured.
-- [x] Annotated image IDs resolve in the notebook audit.
-- [ ] Full annotation-to-image bounds audit completed.
-- [x] Sampled image decoding/dimensions checked.
-- [x] Annotation preview generated and reviewed as a spot-check.
-- [ ] Split definitions and leakage risks understood.
-- [ ] Four-class mapping approved.
-- [ ] Deterministic preprocessing/split plan approved.
-
-**Current status:** The initial technical validation run is complete and its findings are recorded. License, coordinate semantics, full bounds, split policy and class mapping remain gates before training.

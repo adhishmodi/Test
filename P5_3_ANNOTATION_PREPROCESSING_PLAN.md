@@ -3,251 +3,213 @@
 | Field | Value |
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
-| Phase | P5 — Dataset Research and Model Baseline |
-| Task | P5.3 — Annotation preprocessing |
-| Status | **Approved — P5.3 implementation in progress; decisions recorded below** |
-| Dataset | MIO-TCD Localization |
+| Phase | P5.3 — Annotation preprocessing |
+| Status | Approved data decisions; implementation in progress |
+| Active dataset | MIO-TCD Localization |
 | Execution | Google Colab |
-| Source data | Kaggle; downloaded to temporary Colab storage |
-| Code/docs | GitHub: `adhishmodi/Test` |
+| Source host | Kaggle |
+| Last updated | 2026-12-05 |
 
-## 1. Objective
+## 1. Objective and scope
 
-Build a reproducible preprocessing pipeline that converts verified MIO-TCD Localization annotations into a detector-ready dataset for the project's four target categories: car, motorcycle, bus and truck.
+Prepare a reproducible, auditable dataset pipeline for the four project classes: car, motorcycle, bus and truck. Preserve source traceability, validate every annotation against its actual image, apply the owner-approved mapping, handle invalid rows explicitly, generate deterministic manifests only after metadata review, and complete visual QA.
 
-The pipeline must preserve source traceability, validate every annotation against its actual image dimensions, apply only an owner-approved class mapping, handle invalid boxes explicitly, and produce deterministic manifests and visual QA artifacts.
-
-P5.3 is data engineering and validation only. It does not train a detector, select a final model, publish weights or claim model performance.
+P5.3 is data engineering only. It does not train a detector, choose a final model, publish weights, measure mAP or claim model performance.
 
 ## 2. Evidence carried forward from P5.2
 
-The owner-provided Colab output ZIP reports:
+Notebook 01 output reviewed on 2026-12-03:
 
 | Metric | Result |
 |---|---:|
-| Annotation rows in `gt_train.csv` | 351,549 |
+| Annotation rows | 351,549 |
 | Unique annotated image IDs | 110,000 |
 | Image files discovered | 137,743 |
 | Missing/ambiguous annotated IDs | 0 |
 | Invalid/non-finite/zero-area boxes | 5 |
-| Images in dimension/decode sample | 1,000 |
-| Issues in that sample | 0 |
-| Visual preview images | 12 |
+| Sampled image dimension/decode audit | 1,000 images; 0 issues |
+| Visual previews | 12 |
 | Source classes | 11 |
 
-Observed source distribution:
+The five known invalid rows are documented in DATASET_READINESS.md. They contain zero-width or zero-height boxes and must not be silently repaired.
 
-| Source label | Count |
-|---|---:|
-| car | 233,497 |
-| pickup_truck | 44,283 |
-| motorized_vehicle | 25,845 |
-| bus | 10,598 |
-| articulated_truck | 9,301 |
-| work_van | 8,709 |
-| pedestrian | 7,128 |
-| single_unit_truck | 5,741 |
-| non-motorized_vehicle | 2,350 |
-| bicycle | 2,260 |
-| motorcycle | 1,837 |
+The sampled image audit included at least 720×480 and 342×228 images. Full-corpus annotation/image bounds validation is a separate requirement.
 
-The five known invalid rows are in `DATASET_READINESS.md`. They contain zero-width or zero-height boxes. Do not silently repair them.
+## 3. Approved data decisions and limitations
 
-The dimension audit sampled 1,000 images only and includes at least 720×480 and 342×228 images. Aggregate box coordinate maxima are not sufficient to prove that every annotation is within its corresponding image. P5.3 must perform the full join and bounds check.
+### 3.1 License and provenance
 
-## 3. Decisions and remaining source-verification limitations
+The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC-SA 4.0. It requests citation of Luo et al., MIO-TCD: A new benchmark dataset for vehicle classification and localization (2018).
 
-### Gate A — source terms and provenance (decision)
+- Official page: https://tcd.miovision.com/challenge/dataset.html
+- Paper DOI: https://doi.org/10.1109/TIP.2018.2848705
+- The Kaggle mirror's independent terms remain unverified.
+- Do not redistribute source images, archives, full derived labels or trained weights until the applicable terms for each artifact are confirmed.
 
-- The official MIO-TCD dataset page states **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** and requests citation of Luo et al., *MIO-TCD: A new benchmark dataset for vehicle classification and localization* (2018).
-- Project use is restricted to non-commercial academic/portfolio work under the stated attribution and share-alike conditions.
-- Do not redistribute source images, source annotation archives, full derived datasets or trained weights until the applicable rights for each artifact are confirmed. The Kaggle mirror's own terms remain to be checked separately.
-- Provenance: https://tcd.miovision.com/challenge/dataset.html (reviewed 2026-12-03); paper DOI: https://doi.org/10.1109/TIP.2018.2848705.
+### 3.2 Coordinate contract
 
-### Gate B — annotation schema and coordinate convention (operational decision)
+The current shared audit utility uses pixel_xyxy_exclusive: top-left origin, positive extents, and right/bottom coordinates bounded by image width/height. This is the project's operational interpretation of the observed CSV schema and existing validation implementation. The upstream loader/source code has not yet been independently inspected; do not claim that the official loader convention has been confirmed.
 
-- The inspected CSV contract is `image_id,class,xmin,ymin,xmax,ymax`; the existing validation notebook interprets coordinates as pixel-space XYXY with top-left origin, positive extents (`xmax > xmin`, `ymax > ymin`) and right/bottom edges bounded by image width/height.
-- P5.3 adopts this explicit operational mode as `pixel_xyxy_exclusive`, preserving the original values and reporting all violations. It is consistent with the existing validation implementation, but the official downloadable loader source has not yet been independently inspected; this remains a provenance limitation and must be rechecked before final detector conversion.
+### 3.3 Owner-approved class mapping
 
-### Gate C — owner-approved class mapping
+The canonical mapping is configs/data/mio_tcd_class_mapping.json, version 1.0.0.
 
-The source taxonomy and project mapping are approved as follows:
+| Source label | Handling |
+|---|---|
+| car | car |
+| motorcycle | motorcycle |
+| bus | bus |
+| pickup_truck | truck |
+| articulated_truck | truck |
+| single_unit_truck | truck |
+| work_van | truck |
+| motorized_vehicle | ignore |
+| pedestrian | ignore |
+| non-motorized_vehicle | ignore |
+| bicycle | ignore |
 
-| Source label | Count | Approved handling | Status |
-|---|---:|---|---|
-| car | 233,497 | car | Approved |
-| motorcycle | 1,837 | motorcycle | Approved |
-| bus | 10,598 | bus | Approved |
-| pickup_truck | 44,283 | truck | Approved |
-| articulated_truck | 9,301 | truck | Approved |
-| single_unit_truck | 5,741 | truck | Approved |
-| work_van | 8,709 | truck | Approved; commercial van grouped under broad truck class |
-| motorized_vehicle | 25,845 | ignore | Approved; source defines it as too small to assign a specific category |
-| pedestrian | 7,128 | ignore | Approved; outside vehicle target taxonomy |
-| non-motorized_vehicle | 2,350 | ignore | Approved; outside motor-vehicle target taxonomy |
-| bicycle | 2,260 | ignore | Approved; outside motor-vehicle target taxonomy |
+Target IDs: car=0, motorcycle=1, bus=2, truck=3.
 
-No source category may be silently discarded. Ignored rows remain visible in reports. The canonical target IDs are `car=0`, `motorcycle=1`, `bus=2`, `truck=3`; see `configs/data/mio_tcd_class_mapping.json`.
+Every source class must be present in the configuration. Unknown labels are fatal. Ignored labels remain included in class reports and row accounting. The previous Notebook 03 implementation incorrectly ignored work_van; this plan and the configuration are authoritative.
 
-### Gate D — split and leakage policy (decision)
+### 3.4 Split policy
 
-- The inspected labelled pool is `gt_train.csv`; the P5.2 inventory does not establish an official validation/test annotation split or camera/sequence grouping metadata.
-- Use deterministic image-level hashing of unique image IDs with 80% train, 10% validation and 10% internal holdout, seed `mio-tcd-p5-3-v1`.
-- This is an internal split of the labelled pool, **not an official benchmark split**. It cannot prevent leakage between related frames if such relationships exist but are not represented in source metadata.
-- Before manifests are generated, inspect all source files for additional split/group metadata; if grouping metadata exists, use group-aware assignment instead. Policy is recorded in `configs/data/mio_tcd_split_policy.json`.
+The canonical policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
+- 80% train, 10% validation, 10% internal holdout.
+- Deterministic image-level hash assignment.
+- Seed mio-tcd-p5-3-v1.
+- Not an official benchmark split.
+- Camera/sequence grouping has not yet been established.
 
-## 4. Implementation sequence
+Before manifest generation, inspect all source metadata. If camera/sequence/temporal grouping exists, replace image-level assignment with group-aware assignment. Otherwise retain and disclose the leakage limitation.
 
-### Batch 1 — Source inventory and schema contract
+## 4. Notebook and implementation sequence
 
-1. Download the dataset from Kaggle into Colab temporary storage using Colab Secrets.
-2. Inventory all annotation files, image directories, metadata and documentation.
-3. Verify CSV headers, data types, duplicate rows and image ID normalization.
-4. Record image extensions and image-dimension distribution.
-5. Produce a machine-readable source schema report.
+| Order | Notebook / component | Purpose | Status |
+|---|---|---|---|
+| 01 | Dataset validation | Initial schema, class, image-reference and sampled visual checks | Executed and reviewed |
+| 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Implemented; Colab execution pending |
+| 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Correction in progress |
+| 04 | Deterministic split manifests | Inspect metadata and create reproducible image/group-level manifests | Planned; not created |
+| 05 | Visual QA and export | Compare source and converted overlays and produce review package | Planned; not created |
 
-**Acceptance:** actual files and schema are enumerated; assumptions are separated from verified facts.
+The detector environment smoke test and baseline training are separate later steps in TRAINING_PLAN.md.
+
+## 5. Batch requirements and acceptance criteria
+
+### Batch 1 — Source inventory and schema
+
+- Inventory annotation files, image directories, metadata and documentation.
+- Verify CSV header/schema, data types, duplicate rows, image ID normalization and image extensions.
+- Record image dimension distribution.
+- Export source_inventory.json and schema information.
+
+**Acceptance:** actual source files and schema are enumerated; assumptions are separated from verified facts.
 
 ### Batch 2 — Full annotation integrity audit
 
-1. Resolve every annotated image ID to exactly one image path.
-2. Read each referenced image's actual width and height.
-3. Validate numeric fields and finite coordinates.
-4. Check positive box width/height.
-5. Check image bounds using the verified coordinate convention.
-6. Detect duplicate annotations and exact duplicate rows.
-7. Classify each issue with a stable reason code.
-8. Export complete diagnostics without modifying source annotations.
+- Resolve every annotated image ID to exactly one image path.
+- Decode each referenced image and read its actual dimensions.
+- Validate numeric fields and finite coordinates.
+- Check positive box width/height and image bounds.
+- Detect duplicate annotations and ambiguous image references.
+- Assign stable reason codes to every invalid row.
+- Preserve all source rows in diagnostics.
 
-Known five zero-area boxes must appear in the diagnostics. The pipeline must not silently drop or clip them.
-
-**Acceptance:** every source annotation is accounted for as valid, duplicate, or explicitly invalid with a reason; no unresolved image references remain.
+**Acceptance:** every source row is accounted for; no unresolved or ambiguous image IDs or decode failures remain. Known zero-area boxes remain visible as invalid diagnostics.
 
 ### Batch 3 — Approved class mapping
 
-1. Store the owner-approved mapping in a single versioned configuration file.
-2. Define stable contiguous target IDs and canonical names.
-3. Define explicit handling for every one of the 11 source labels.
-4. Calculate retained/ignored object counts by source label and target class.
-5. Fail fast if an unknown source label appears.
-6. Add tests proving that mapping is deterministic and identical across runs.
+- Load the canonical versioned mapping configuration.
+- Verify all observed source classes are represented.
+- Define stable target IDs and canonical names.
+- Report retained/ignored counts by source and target class.
+- Fail on unknown labels.
 
-**Acceptance:** mapping is complete, owner-approved, versioned and tested. No silent class loss.
+**Acceptance:** mapping is complete, configuration-driven, deterministic and tested.
 
 ### Batch 4 — Annotation conversion
 
-1. Implement a pure conversion function from verified source coordinates to the selected detector format.
-2. Keep source coordinates and labels unchanged in the source audit data.
-3. Convert only valid, mapped annotations.
-4. Exclude invalid boxes from training output while retaining them in the audit report.
-5. Do not clip, resize or normalize coordinates unless the selected detector format explicitly requires it.
-6. Document the conversion formula and coordinate convention.
-7. Add unit tests for boundary cases, image sizes, zero-area boxes, invalid values and round-trip behavior where applicable.
+- Convert verified pixel XYXY boxes to normalized center XYWH.
+- Keep the converter detector-neutral; do not assume a specific framework's label-file format.
+- Convert only valid mapped rows.
+- Preserve rejected mapped rows with reason codes.
+- Preserve ignored rows in the mapping report and row-accounting totals.
+- Keep source image IDs as strings and image paths relative to the dataset root.
+- Never silently clip or repair source coordinates.
+- Check normalized values for finiteness and [0,1] bounds with a small floating-point tolerance.
 
-The target detector format is not finalized. Keep the conversion interface format-neutral until the model candidate and its license are approved. YOLO normalized center-width-height is only a candidate; do not assume YOLOX or Ultralytics formats are interchangeable.
-
-**Acceptance:** conversion tests pass and independently checked examples match the documented formula.
+**Acceptance:** converted + rejected mapped + ignored rows equals source annotation rows; no unknown labels; no absolute runtime paths; checksums are exported.
 
 ### Batch 5 — Split manifests
 
-1. Inspect source metadata again before assignment; prefer group-aware splitting if camera/sequence IDs are found.
-2. Otherwise apply the approved deterministic image-level hash policy, clearly labelling the partitions as internal holdout.
-3. Ensure every manifest image path resolves and each image appears in exactly one partition.
-4. Report image and object counts per split and target class.
-5. Record the seed, mapping version, source annotation checksum and manifest checksum.
-6. Keep the split deterministic and fail if reruns unexpectedly change outputs.
+- Inspect source metadata again before assignment.
+- Prefer group-aware assignment if camera/sequence/time metadata is found.
+- Otherwise use the approved deterministic image-level hash policy.
+- Ensure every image appears in exactly one partition.
+- Report image/object counts by split and class.
+- Record seed, mapping version, source checksum and manifest checksum.
 
-**Acceptance:** train/validation/evaluation manifests are complete, reproducible and free of prohibited group leakage.
+**Acceptance:** manifests are reproducible and leakage limitations are explicitly documented.
 
 ### Batch 6 — Visual QA and export
 
-1. Render source annotations and converted annotations for the same selected images.
-2. Include examples from every target class and difficult edge cases.
-3. Include small objects, crowded scenes, different image dimensions and boxes near image boundaries.
-4. Generate a contact sheet and per-image comparison outputs.
-5. Review class labels, box alignment, coordinate scaling and image path correctness.
-6. Export a final preprocessing report and artifact manifest.
+- Render source and converted boxes for identical images.
+- Include all four target classes, small objects, crowded scenes, mixed image dimensions and boundary boxes.
+- Generate contact sheets and comparison artifacts.
+- Review labels, alignment, coordinate scaling and path resolution.
 
-**Acceptance:** visual review finds no unexplained conversion shifts, label swaps or missing mapped objects; unresolved cases are documented.
-
-## 5. Proposed notebook and code layout
-
-Subject to repository inspection during implementation:
-
-- `notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb` — user-facing Colab workflow and report.
-- `ml/data/mio_tcd/inventory.py` — source inventory.
-- `ml/data/mio_tcd/audit.py` — annotation/image integrity audit.
-- `configs/data/mio_tcd_class_mapping.json` — approved mapping.
-- `configs/data/mio_tcd_split_policy.json` — internal split policy.
-- `notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb` — Colab workflow.
-- `tests/ml/data/mio_tcd/` — unit tests.
-- `tests/ml/data/mio_tcd/` — unit and integration tests.
-
-The source inventory, audit utility, mapping/split configuration, notebook and initial tests have been added on the P5.3 feature branch. Remaining batches are conversion, split manifest generation and visual QA.
+**Acceptance:** no unexplained shifts, class swaps or missing mapped objects; unresolved examples are documented.
 
 ## 6. Expected artifacts
 
-Keep these in Colab runtime storage or another explicitly approved private storage location; do not commit full-dataset outputs to GitHub:
+Keep full-corpus artifacts in temporary Colab storage or approved private storage, not public GitHub:
+- source_inventory.json
+- annotation_audit.csv
+- invalid_annotations.csv
+- audit_summary.json
+- class_mapping_report.csv
+- class_mapping.json
+- annotations_normalized_xywh.csv
+- target_annotation_rejections.csv
+- preprocessing_summary.json
+- split manifests (after Notebook 04)
+- visual QA contact sheet (after Notebook 05)
+- artifact_manifest.json
 
-- `source_inventory.json`
-- `schema_report.json`
-- `annotation_audit.csv`
-- `invalid_annotations.csv`
-- `class_mapping_report.csv`
-- `split_manifest_train.csv`
-- `split_manifest_val.csv`
-- `split_manifest_test.csv` (only if the approved split policy defines it)
-- `preprocessing_summary.json`
-- `visual_qa_contact_sheet.png`
-- `artifact_manifest.json`
-
-GitHub may store the notebook, source code, tests, mapping configuration after approval, documentation and small curated non-sensitive summaries. Do not commit dataset images, original annotation archives, full derived labels, model weights, credentials or caches.
+GitHub may store notebooks, source code, tests, approved configuration, documentation and small curated non-sensitive summaries. Never commit dataset images, original archives, full derived labels, weights, credentials or caches.
 
 ## 7. Testing strategy
 
-- Unit tests for parsing, ID normalization, class mapping, box validity and coordinate conversion.
-- Boundary tests for boxes at image edges and images with different dimensions.
-- Integration test on a small, fixed fixture independent of the private/full dataset.
-- Determinism test: same source, config and seed produce identical manifests and summaries.
-- Negative tests for unknown classes, missing images, duplicate IDs, non-finite coordinates and malformed boxes.
-- Visual QA comparisons against source overlays.
-- Colab smoke execution on a small sample before full processing.
+- Unit tests for CSV parsing, image resolution, ambiguous IDs, class mapping, finite values, box validity and coordinate conversion.
+- Boundary tests for image edges and mixed dimensions.
+- Integration tests on small fixtures independent of the private/full dataset.
+- Determinism tests for manifests.
+- Negative tests for unknown classes, missing/ambiguous images, duplicate rows, non-finite coordinates and malformed boxes.
+- Colab smoke execution before full-corpus processing.
 
-Report each check as Passed, Failed, Blocked or Not executed. Do not claim full-corpus success from a sample run.
+Report each check as Passed, Failed, Blocked, Not executed or Not applicable. Do not claim full-corpus success from sample results.
 
-## 8. Risks and mitigations
-
-| Risk | Mitigation |
-|---|---|
-| Incorrect class merging | Require explicit owner-approved mapping and counts |
-| Incorrect coordinate convention | Verify source documentation and test boundary cases |
-| Mixed image dimensions | Join every annotation to its image dimensions |
-| Silent annotation loss | Account for every row and export reason-coded diagnostics |
-| Sequence leakage | Verify metadata and enforce group-aware splits where possible |
-| Non-reproducible manifests | Pin seed, mapping version and source/config checksums |
-| License restrictions | Resolve dataset terms before public redistribution or model publication |
-| Colab runtime reset | Re-download from Kaggle; keep code/config in GitHub and artifacts in approved storage |
-
-## 9. Out of scope
+## 8. Out of scope
 
 - Model architecture selection or training.
 - Hyperparameter tuning.
 - mAP, precision/recall or detector benchmarking.
 - Tracking, vehicle counting or congestion analytics.
-- Uploading datasets or weights to GitHub.
-- Deploying the application.
+- Dataset or weight redistribution.
+- Application deployment.
 
-## 10. Definition of done
+## 9. Definition of done
 
 P5.3 is complete only when:
-- All prerequisite owner/source decisions are resolved.
-- Full image-reference and annotation-bounds validation is complete.
+- Source terms/provenance limitations are recorded.
+- Full image-reference and annotation-bounds validation is complete and reviewed.
 - Every source class has an approved mapping/ignore rule.
-- Invalid annotations are reported and handled explicitly.
-- Conversion tests pass.
-- Deterministic manifests are generated and checked for leakage.
+- Invalid rows are reported and handled explicitly.
+- Conversion and accounting checks pass.
+- Source metadata is inspected and deterministic manifests are generated.
 - Visual QA is reviewed and accepted.
 - Reports and checksums are exported.
-- Documentation is updated and the implementation PR passes review.
+- Documentation and implementation PR pass review.
 
-**Approval boundary:** This document is a proposal. No preprocessing code or notebook has been implemented by this plan. Owner approval of the plan and the specific class/split decisions is required before implementation.
+No detector training is authorized by this plan.

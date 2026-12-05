@@ -35,6 +35,21 @@ class MioTcdAuditTests(unittest.TestCase):
             self.assertEqual(audited[0]["status"], "invalid")
             self.assertIn("missing_or_ambiguous_image", audited[0]["reason_codes"])
 
+    def test_duplicate_filename_is_ambiguous(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "train").mkdir()
+            (root / "test").mkdir()
+            Image.new("RGB", (20, 10)).save(root / "train" / "0001.jpg")
+            Image.new("RGB", (20, 10)).save(root / "test" / "0001.jpg")
+            rows = [{"image_id":"0001", "class":"car", "xmin":0.0,
+                     "ymin":0.0, "xmax":5.0, "ymax":5.0}]
+            audited, summary = audit_annotations(rows, root)
+            self.assertEqual(summary["image_files_discovered"], 2)
+            self.assertEqual(summary["unresolved_image_ids"], 1)
+            self.assertEqual(audited[0]["status"], "invalid")
+            self.assertIn("missing_or_ambiguous_image", audited[0]["reason_codes"])
+
 
 if __name__ == "__main__":
     unittest.main()
