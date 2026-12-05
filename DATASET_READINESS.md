@@ -117,7 +117,11 @@ The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
 
 Notebook 04 was executed and its output ZIP reviewed on 2026-12-05. The report inspected `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`, including hashes, headers, row counts and sample rows. It found no grouping-column candidates and no explicit README camera/sequence/grouping mentions. However, the README describes a predefined 110,000-image training pool and 27,743-image testing pool and references the companion result files. The metadata gate therefore correctly generated no manifests. The current output's generic reason text says grouping metadata was detected even though the grouping lists are empty; this PR corrects the reason to identify README split references as the blocker. Rerun Notebook 04 after merge to regenerate the corrected report. Do not treat the companion `your_result_*.csv` files as ground truth or create an internal split until official split membership and image-file relationships are understood.
 
-## 6. License and provenance
+## 6. Notebook 05 — visual QA and export
+
+Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`. It is intentionally independent of split manifests and operates only on the labelled `gt_train.csv` pool. It reruns the shared image/annotation audit, selects a deterministic class-balanced sample, compares source pixel XYXY overlays with normalized XYWH round-trip reconstructions, and exports a contact sheet, per-image comparisons, sample index, summary and checksums. It does not use the companion random-result CSVs, create splits, train a model or evaluate detector performance. Colab execution and owner review remain pending.
+
+## 7. License and provenance
 
 The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC-SA 4.0, with a citation request for Luo et al., “MIO-TCD: A new benchmark dataset for vehicle classification and localization” (2018).
 
