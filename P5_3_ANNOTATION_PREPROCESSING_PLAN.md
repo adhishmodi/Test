@@ -176,7 +176,7 @@ Notebook 04 is implemented at notebooks/colab/04_mio_tcd_split_manifests.ipynb.
 - Report image/object counts by split and target class.
 - Record source, mapping, policy and manifest checksums.
 
-**Acceptance:** metadata review is captured; manifests are deterministic and mutually exclusive; image accounting is complete; leakage limitations are explicit. Notebook 04 code is committed, but Colab execution and output review remain pending.
+**Acceptance:** metadata review is captured; official train/test semantics and image membership are understood; any internal manifests preserve the official test pool and are deterministic/mutually exclusive; leakage limitations are explicit. The 2026-12-05 output ZIP shows no grouping columns/references but does show README split references, so no manifests were generated. Notebook 04's summary reason is corrected in this PR and must be rerun after merge.
 
 ### Batch 6 — Visual QA and export
 
