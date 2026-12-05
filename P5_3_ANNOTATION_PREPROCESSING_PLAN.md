@@ -83,7 +83,9 @@ The canonical policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
 
 Before manifest generation, inspect all source metadata. If camera/sequence/temporal grouping exists, replace image-level assignment with group-aware assignment. Otherwise retain and disclose the leakage limitation.
 
-## 4.1 Reviewed execution results (2026-12-05)
+## 4. Notebook and implementation sequence
+
+### Reviewed execution results (2026-12-05)
 
 **Notebook 02 — full audit**
 - 351,549 annotation rows; 110,000 unique annotated image IDs; 137,743 discovered image files.
@@ -103,7 +105,7 @@ Before manifest generation, inspect all source metadata. If camera/sequence/temp
 
 These results apply to the supplied Kaggle dataset snapshot. Keep full derived labels and ZIPs out of public GitHub.
 
-## 4. Notebook and implementation sequence
+
 
 | Order | Notebook / component | Purpose | Status |
 |---|---|---|---|
