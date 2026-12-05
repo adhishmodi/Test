@@ -76,7 +76,7 @@ Keep MIO-TCD on Kaggle and download it to temporary Colab storage. GitHub stores
 
 BDD100K was researched and previously selected in November 2026. The owner replaced it with MIO-TCD Localization on 2026-12-02. BDD100K-specific category IDs, licensing assumptions, annotation schema and split recommendations are historical and must not be applied to MIO-TCD.
 
-## 9. Model implications
+## 10. Model implications
 
 YOLOX-S remains the approved initial detector baseline direction from ADR-024, but its exact checkpoint, package compatibility and license must be revalidated for this dataset and Colab environment. Do not start the detector smoke test or training until the data audit, conversion, split and license gates are passed.
 
