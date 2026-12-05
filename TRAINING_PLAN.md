@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Notebooks 01–03 executed/reviewed; split and visual QA remain; training blocked |
+| Status | Notebooks 01–03 executed/reviewed; Notebook 04 created, execution pending; visual QA and training remain blocked |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
@@ -33,7 +33,7 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 |---|---|---|
 | [01 — Dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, annotation counts, image references, sampled checks and visual preview | Executed; output reviewed |
 | [02 — Source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Executed; full output reviewed 2026-12-05 |
-| [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; output reviewed 2026-12-05; final guard additions in PR #18 pending rerun |
+| [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; final guard additions executed and latest output reviewed 2026-12-05 |
 | [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata; generate reproducible manifests only if grouping review passes | Created; not executed/reviewed |
 | 05 — Visual QA and export | Compare source and converted boxes, render class/edge-case previews and package a report | Planned; waits for reviewed Notebook 04 output |
 | 06 — Detector environment and smoke test | Verify YOLOX-S package/checkpoint/license and run one-batch forward/loss/backward | Blocked on data gates and separate approval |
