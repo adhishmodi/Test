@@ -111,7 +111,7 @@ These results apply to the supplied Kaggle dataset snapshot. Keep full derived l
 |---|---|---|---|
 | 01 | Dataset validation | Initial schema, class, image-reference and sampled visual checks | Executed and reviewed |
 | 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Executed; output reviewed 2026-12-05 |
-| 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; executed and output reviewed 2026-12-05 |
+| 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; output reviewed 2026-12-05; final guard additions in PR #18 pending rerun |
 | 04 | Deterministic split manifests | Inspect metadata and create reproducible image/group-level manifests | Planned; not created |
 | 05 | Visual QA and export | Compare source and converted overlays and produce review package | Planned; not created |
 
