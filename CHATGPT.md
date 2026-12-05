@@ -38,9 +38,21 @@ Google AI Studio is the assigned frontend/UI specialist.
 - Do not add MLOps or infrastructure complexity without a justified requirement and approval.
 - Do not claim success without actual verification.
 
+## Notebook creation gate
+
+Before creating, renumbering or substantially changing a notebook:
+1. Read README.md, notebooks/README.md, TRAINING_PLAN.md and the active phase plan.
+2. Inspect adjacent notebooks and their actual implementation/status.
+3. Inspect required configs, utilities and tests.
+4. Resolve conflicts in notebook order, prerequisites and output contracts.
+5. Document the notebook purpose, inputs, outputs, prerequisites, execution order and acceptance criteria.
+6. Only then create or change the notebook within the approved task.
+
+Do not create a notebook simply because its number is next. Keep the Colab badge, GitHub path and notebook index synchronized.
+
 ## Approval requirements
 
-Follow `AI_COLLABORATION.md`:
+Follow AI_COLLABORATION.md:
 - L0 inspection/research is allowed.
 - L1 planning is allowed.
 - L2 implementation requires explicit batch approval.
