@@ -54,7 +54,11 @@ The versioned internal policy uses deterministic image-level hashing with 80/10/
 
 Notebook 04 was executed and its output ZIP reviewed on 2026-12-05. The metadata report covered `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`. It found no grouping-column candidates or explicit README grouping mentions. It did find README references describing 110,000 training images and 27,743 testing images, so manifest generation was correctly blocked pending review of the official split semantics and how those pools map to image files. The output's reason string inaccurately says grouping metadata was detected; this PR corrects the explanation and requires a rerun after merge. Do not use the companion `your_result_*.csv` files as ground truth or create internal splits until official membership is understood.
 
-## 6. License and provenance
+## 6. Notebook 05 — split-independent visual QA
+
+Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`. It validates the conversion geometry on a deterministic class-balanced sample from labelled `gt_train.csv`, comparing source XYXY boxes with boxes reconstructed from normalized XYWH. It reruns the shared audit and exports per-image overlays, a contact sheet, a sample index, a QA summary and checksums. It neither depends on split manifests nor makes any split assignment. Execution and visual review are pending; this is not detector evaluation or a full manual review of the corpus.
+
+## 7. License and provenance
 
 The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC-SA 4.0. It requests citation of Luo et al., “MIO-TCD: A new benchmark dataset for vehicle classification and localization” (2018).
 
