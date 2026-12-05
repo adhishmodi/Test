@@ -112,8 +112,8 @@ These results apply to the supplied Kaggle dataset snapshot. Keep full derived l
 | 01 | Dataset validation | Initial schema, class, image-reference and sampled visual checks | Executed and reviewed |
 | 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Executed; output reviewed 2026-12-05 |
 | 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; final guard assertions executed and latest output reviewed 2026-12-05 |
-| 04 | Metadata review and deterministic split manifests | Inspect README and all CSV schemas; generate reproducible manifests only if grouping review passes | Created; execution/output review pending |
-| 05 | Visual QA and export | Compare source and converted overlays and produce review package | Planned; waits for reviewed Notebook 04 manifests |
+| 04 | Metadata review and deterministic split manifests | Inspect README/CSV metadata and official split references before internal splitting | Executed; output reviewed 2026-12-05; blocked pending official split-semantics review; corrected blocker text in this PR |
+| 05 | Visual QA and export | Compare source XYXY boxes with normalized XYWH round-trip overlays on a deterministic class-balanced sample | Created; split-independent; execution/output review pending |
 
 The detector environment smoke test and baseline training are separate later steps in TRAINING_PLAN.md.
 
