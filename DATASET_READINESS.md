@@ -115,7 +115,7 @@ The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
 - This is not an official benchmark split.
 - No camera/sequence grouping metadata has yet been established.
 
-Before Notebook 04 is designed or created, inspect all source metadata and documentation for official split, camera, sequence or temporal grouping. If grouping metadata exists, the split must be group-aware. If it does not, retain the documented image-level leakage limitation. Do not generate manifests until Notebook 02 and corrected Notebook 03 outputs are reviewed.
+Before Notebook 04 is designed or created, inspect all source metadata and documentation for official split, camera, sequence or temporal grouping. If grouping metadata exists, the split must be group-aware. If it does not, retain the documented image-level leakage limitation. Notebook 02 and corrected Notebook 03 outputs have been reviewed. Manifest generation remains blocked until the source README/CSV metadata and grouping semantics are inspected and documented.
 
 ## 6. License and provenance
 
