@@ -38,7 +38,7 @@ Before creating or renumbering a notebook, inspect README.md, this index, TRAINI
 - Notebook 03 includes the canonical work_van → truck mapping and dataset-relative POSIX image paths. The latest run also passed the final path, normalized-range and complete-class-coverage assertions.
 - Full output archives remain owner-held/private; they are not committed to GitHub.
 
-Notebook 04 records README/CSV metadata evidence and stops before manifest generation if possible group identifiers require manual interpretation. It does not claim that grouping metadata is absent until the owner reviews its Colab output ZIP.
+Notebook 04 records README/CSV metadata evidence and stops before manifest generation if possible group identifiers or official split references require manual interpretation. It does not claim that grouping metadata is absent until the owner reviews its Colab output ZIP.
 
 ## Output review
 
