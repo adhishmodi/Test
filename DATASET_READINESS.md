@@ -7,7 +7,7 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | P5.3 preprocessing implementation; Notebook 02 execution and corrected Notebook 03 review pending |
+| Status | Notebooks 01–03 executed/reviewed; split metadata review and visual QA remain |
 | Last reviewed | 2026-12-05 |
 
 ## 1. Dataset selection and source validation evidence
@@ -85,21 +85,26 @@ For the observed source counts, 313,966 rows map to target classes before invali
 
 Notebook 02 inventories source files and runs the shared full-corpus audit utility. It checks annotation parsing, unique image resolution, image decoding/dimensions, finite coordinates, positive box area, image bounds and duplicate annotations.
 
-**Status:** notebook implemented; owner Colab execution/output review pending.
+**Status:** executed and reviewed 2026-12-05. The supplied full-corpus audit ZIP records 351,549 rows, 110,000 unique annotated IDs, 137,743 image files, 110,000 uniquely resolved IDs, zero decode errors, 351,544 valid rows and five invalid zero-area boxes.
 
 The audit uses the operational coordinate mode pixel_xyxy_exclusive, where the right/bottom coordinates are treated as exclusive bounds. The upstream loader/source implementation has not yet been independently inspected, so the official source-level coordinate semantics remain a limitation.
 
 ## 4. Notebook 03 — class mapping and conversion
 
-The previous Notebook 03 output ZIP was reviewed. It is **not accepted** as the final preprocessing output because:
+The first Notebook 03 output ZIP was superseded. The corrected Notebook 03 now loads the canonical mapping JSON, maps work_van to truck, preserves source image IDs as strings, writes dataset-relative POSIX image paths, accounts for every source annotation and includes audit diagnostics/checksums.
 
-- The notebook ignored work_van, contradicting the approved configuration. This omitted 8,709 target objects.
-- The generated CSV stored absolute Colab image paths, which are not portable between runtimes.
-- The notebook contained duplicate image-indexing cells and did not consistently use the shared finite-value audit.
+**Corrected output reviewed 2026-12-05:**
 
-The corrected notebook must load the canonical mapping JSON, use stable source image IDs, write dataset-relative POSIX image paths, account for every source annotation as converted/rejected/ignored, and include audit diagnostics and checksums. It must fail on unknown source classes or unresolved/ambiguous images.
+- 313,961 target annotations converted across 107,859 images.
+- 5 mapped target rows rejected for zero/negative area.
+- 37,583 source rows explicitly ignored.
+- Row accounting passed: 313,961 + 5 + 37,583 = 351,549.
+- Target counts: car 233,494; motorcycle 1,837; bus 10,598; truck 68,032.
+- All 11 source classes were present, including 8,709 work_van rows mapped to truck.
+- All inspected image paths were dataset-relative POSIX paths; no absolute paths or backslashes.
+- All normalized values inspected were finite and within [0,1].
 
-**Status:** correction in progress; previous output is superseded and must not be used for split generation or training.
+**Status:** corrected Notebook 03 executed and output reviewed; the supplied ZIP is accepted for this dataset snapshot, subject to split and visual-QA gates.
 
 ## 5. Split and leakage policy
 
@@ -141,9 +146,9 @@ This project record is not legal advice.
 | Source class counts | Recorded |
 | Official MIO-TCD license page | Reviewed; Kaggle mirror terms pending |
 | Operational coordinate convention | Recorded; upstream loader confirmation pending |
-| Full-corpus annotation/image audit | Notebook 02 implemented; execution pending |
+| Full-corpus annotation/image audit | Executed and reviewed 2026-12-05 |
 | Approved class mapping | Complete and versioned |
-| Corrected class conversion | Pending corrected Notebook 03 execution/review |
+| Corrected class conversion | Executed and reviewed 2026-12-05 |
 | Source metadata and grouping inspection | Pending |
 | Deterministic split manifests | Not started |
 | Visual QA | Pending |
