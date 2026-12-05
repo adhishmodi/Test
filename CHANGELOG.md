@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Notebook 02/03 execution results reviewed
+- Reviewed the owner-provided Notebook 02 full-corpus audit ZIP: 351,549 source rows, 110,000 annotated image IDs resolved, 137,743 images discovered, zero unresolved IDs, zero image decode errors and five zero-area invalid annotations.
+- Reviewed the corrected Notebook 03 output ZIP: 313,961 target annotations converted, five mapped target rows rejected and 37,583 source rows explicitly ignored.
+- Verified exact row accounting (313,961 + 5 + 37,583 = 351,549), all 11 source classes, including work_van → truck, dataset-relative POSIX image paths and normalized values within [0,1].
+- Updated project documentation to mark Notebooks 02 and 03 executed/reviewed.
+- Notebook 04 remains planned only; source README/CSV metadata and grouping semantics must be inspected and documented before notebook creation.
+- No split manifests, detector training or model evaluation were performed.
+
 ## 2026-12-05 — P5.3 documentation and Notebook 03 correction
 - Reconciled the notebook sequence across README, notebook index, training plan and P5.3 plan.
 - Recorded that the previous Notebook 03 output is superseded because it ignored the approved work_van → truck mapping and wrote absolute Colab paths.
