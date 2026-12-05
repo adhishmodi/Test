@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Notebooks 01–03 executed/reviewed; Notebook 04 created, execution pending; visual QA and training remain blocked |
+| Status | Notebooks 01–03 executed/reviewed; Notebook 04 executed but manifest generation blocked pending official split-semantics review; Notebook 05 created, execution pending |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
