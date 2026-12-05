@@ -2,27 +2,40 @@
 
 ML Project 2 — portfolio-grade computer-vision system for vehicle detection, tracking, traffic counting, density and congestion analysis.
 
-## Start with the Colab notebook
+## Current Colab workflow
 
-[![Open MIO-TCD validation in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb)
+Kaggle hosts the MIO-TCD Localization dataset → Google Colab executes the notebooks → GitHub stores source code, documentation and reviewed summaries.
 
-**Current workflow:** Kaggle hosts the MIO-TCD Localization dataset → Google Colab executes notebooks → GitHub stores code, documentation and reviewed outputs.
+Start with [Notebook 01 — dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb).
+
+### Notebook sequence
+
+1. **Notebook 01 — Dataset validation:** executed and reviewed.
+2. **Notebook 02 — Source inventory and full annotation audit:** implemented; Colab execution and output review pending.
+3. **Notebook 03 — Approved class mapping and annotation conversion:** correction in progress; the previous output is not accepted because it used a conflicting class mapping and non-portable image paths.
+4. **Notebook 04 — Deterministic split manifests:** planned only; do not create until Notebook 02 metadata inspection and corrected Notebook 03 outputs are reviewed.
+5. **Notebook 05 — Visual QA and export:** planned only.
+6. **Notebook 06 — Detector environment and smoke test:** later model-compatibility stage.
+7. **Notebook 07 — Baseline training and evaluation:** blocked until data, split, model and license gates pass.
+
+See the [Colab notebook index](notebooks/README.md) and [training plan](TRAINING_PLAN.md) for prerequisites and status.
 
 ### First execution
 
-1. Open the notebook using the Colab badge above.
-2. Add `KAGGLE_USERNAME` and `KAGGLE_KEY` to Colab Secrets and enable notebook access.
+1. Open a notebook through its Colab badge.
+2. Add KAGGLE_USERNAME and KAGGLE_KEY to Colab Secrets and enable notebook access.
 3. Accept any dataset access/usage conditions on the [Kaggle dataset page](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar).
 4. Run the notebook from top to bottom.
-5. Download `mio_tcd_validation_outputs.zip` from Colab and share it for review.
+5. Download the output ZIP from Colab and share it for review.
 
-The first notebook validates the dataset only. It does not train a model. Do not upload the dataset, raw images, credentials or model weights to GitHub.
+Do not upload the dataset, raw images, full derived annotation files, credentials or model weights to the public GitHub repository.
 
 ## Project documentation
 
 - [Training plan](TRAINING_PLAN.md)
 - [Dataset research](DATASET_RESEARCH.md)
 - [Dataset readiness](DATASET_READINESS.md)
+- [P5.3 annotation preprocessing plan](P5_3_ANNOTATION_PREPROCESSING_PLAN.md)
 - [Model baseline research](MODEL_BASELINE.md)
 - [Colab notebook index](notebooks/README.md)
 - [Architecture decisions](DECISIONS.md)
