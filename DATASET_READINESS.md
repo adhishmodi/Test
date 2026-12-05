@@ -141,7 +141,7 @@ This project record is not legal advice.
 - Keep datasets, raw images, full derived annotation files, archives, model weights, credentials and caches out of public GitHub.
 - Store notebook source, utilities, configs, tests and reviewed documentation in GitHub.
 
-## 8. Readiness gates
+## 9. Readiness gates
 
 | Gate | Status |
 |---|---|
