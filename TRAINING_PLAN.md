@@ -19,8 +19,8 @@
 4. Download the dataset into temporary /content storage. Do not copy the dataset to GitHub or require Google Drive.
 5. Execute Notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
 6. Execute Notebook 02 and review the full source inventory and annotation/image audit. **Completed; output reviewed 2026-12-05.**
-7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; output reviewed 2026-12-05.**
-8. Inspect source README/CSV metadata and grouping fields before designing Notebook 04. **Next gate; document the notebook contract before creating it.**
+7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; latest output with final guard assertions reviewed 2026-12-05.**
+8. Execute Notebook 04's source metadata review. It inspects README.txt and all source CSV schemas before splitting; if a grouping key or explicit grouping reference is found, manifest generation stops pending review. Otherwise it applies the documented internal image-level hash policy and records the leakage limitation. **Notebook created; execution/output review pending.**
 9. Complete visual QA in Notebook 05.
 10. Revalidate the detector environment and perform a one-batch smoke test in Notebook 06 only after data gates pass.
 11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch.
@@ -34,8 +34,8 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | [01 — Dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, annotation counts, image references, sampled checks and visual preview | Executed; output reviewed |
 | [02 — Source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Executed; full output reviewed 2026-12-05 |
 | [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; output reviewed 2026-12-05; final guard additions in PR #18 pending rerun |
-| 04 — Deterministic split manifests | Inspect source metadata, then generate reproducible train/validation/holdout manifests | Planned; not created |
-| 05 — Visual QA and export | Compare source and converted boxes, render class/edge-case previews and package a report | Planned; not created |
+| [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata; generate reproducible manifests only if grouping review passes | Created; not executed/reviewed |
+| 05 — Visual QA and export | Compare source and converted boxes, render class/edge-case previews and package a report | Planned; waits for reviewed Notebook 04 output |
 | 06 — Detector environment and smoke test | Verify YOLOX-S package/checkpoint/license and run one-batch forward/loss/backward | Blocked on data gates and separate approval |
 | 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Blocked on data/model gates and separate approval |
 
@@ -121,4 +121,4 @@ These results apply to the supplied dataset snapshot. Keep full derived labels a
 
 ## 9. Current status
 
-**Next action:** inspect README.txt and all relevant CSV metadata for camera, sequence, temporal or official-split information. Document the Notebook 04 contract before creating it. Do not begin detector training.
+**Next action:** execute Notebook 04 in Colab and share its output ZIP for metadata/split review. Do not begin detector training.
