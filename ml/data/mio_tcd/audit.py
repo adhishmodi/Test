@@ -38,31 +38,44 @@ def load_annotations(csv_path: str | Path) -> list[dict]:
     return records
 
 
-def _image_index(root: Path) -> tuple[dict[str, Path], dict[str, list[Path]]]:
-    by_name: dict[str, Path] = {}
+def _image_index(root: Path) -> tuple[dict[str, list[Path]], dict[str, list[Path]]]:
+    """Index all supported images without overwriting duplicate names or stems."""
+    by_name: dict[str, list[Path]] = defaultdict(list)
     by_stem: dict[str, list[Path]] = defaultdict(list)
-    for path in root.rglob("*"):
+    for path in sorted(root.rglob("*")):
         if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES:
-            by_name[path.name] = path
+            by_name[path.name].append(path)
             by_stem[path.stem].append(path)
-    return by_name, by_stem
+    return dict(by_name), dict(by_stem)
 
 
-def resolve_image(image_id: str, root: Path, by_name: dict[str, Path], by_stem: dict[str, list[Path]]) -> Path | None:
+def resolve_image(
+    image_id: str,
+    root: Path,
+    by_name: dict[str, list[Path]],
+    by_stem: dict[str, list[Path]],
+) -> Path | None:
     candidate = Path(str(image_id))
     if candidate.is_absolute() or ".." in candidate.parts:
         return None
     direct = root / candidate
     if direct.is_file() and direct.suffix.lower() in IMAGE_SUFFIXES:
         return direct
-    if candidate.name in by_name:
-        return by_name[candidate.name]
-    matches = by_stem.get(candidate.stem, [])
-    return matches[0] if len(matches) == 1 else None
+    exact_matches = by_name.get(candidate.name, [])
+    if len(exact_matches) == 1:
+        return exact_matches[0]
+    if len(exact_matches) > 1:
+        return None
+    stem_matches = by_stem.get(candidate.stem, [])
+    return stem_matches[0] if len(stem_matches) == 1 else None
 
 
 def audit_annotations(records: Iterable[dict], image_root: str | Path) -> tuple[list[dict], dict]:
-    """Audit every annotation. Requires Pillow for image dimensions and decode checks."""
+    """Audit every annotation and every referenced image.
+
+    Ambiguous image names/stems are reported as unresolved instead of silently
+    choosing whichever file happened to be indexed last.
+    """
     try:
         from PIL import Image
     except ImportError as exc:  # pragma: no cover - environment-specific
@@ -120,11 +133,14 @@ def audit_annotations(records: Iterable[dict], image_root: str | Path) -> tuple[
         if duplicate_key in seen:
             reasons.append("duplicate_annotation")
         seen.add(duplicate_key)
-        item.update({"resolved_image": path.relative_to(root).as_posix() if path else "",
-                     "image_width": dimensions.get(image_id, (None, None))[0] if dimensions.get(image_id) else "",
-                     "image_height": dimensions.get(image_id, (None, None))[1] if dimensions.get(image_id) else "",
-                     "status": "invalid" if reasons else "valid",
-                     "reason_codes": ";".join(sorted(set(reasons)))})
+        size = dimensions.get(image_id)
+        item.update({
+            "resolved_image": path.relative_to(root).as_posix() if path else "",
+            "image_width": size[0] if size else "",
+            "image_height": size[1] if size else "",
+            "status": "invalid" if reasons else "valid",
+            "reason_codes": ";".join(sorted(set(reasons))),
+        })
         for reason in set(reasons):
             reason_counts[reason] += 1
         audited.append(item)
@@ -133,7 +149,7 @@ def audit_annotations(records: Iterable[dict], image_root: str | Path) -> tuple[
         "coordinate_mode": COORDINATE_MODE,
         "annotation_rows": len(records),
         "unique_annotated_image_ids": len(image_ids),
-        "image_files_discovered": len(by_name),
+        "image_files_discovered": sum(len(paths) for paths in by_name.values()),
         "resolved_image_ids": sum(path is not None for path in resolved.values()),
         "unresolved_image_ids": sum(path is None for path in resolved.values()),
         "image_decode_errors": len(decode_errors),
