@@ -180,12 +180,17 @@ Notebook 04 is implemented at notebooks/colab/04_mio_tcd_split_manifests.ipynb.
 
 ### Batch 6 — Visual QA and export
 
-- Render source and converted boxes for identical images.
-- Include all four target classes, small objects, crowded scenes, mixed image dimensions and boundary boxes.
-- Generate contact sheets and comparison artifacts.
-- Review labels, alignment, coordinate scaling and path resolution.
+Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`.
 
-**Acceptance:** no unexplained shifts, class swaps or missing mapped objects; unresolved examples are documented.
+- Run the shared full-corpus audit on the labelled `gt_train.csv` pool.
+- Use the canonical mapping configuration; do not duplicate class decisions.
+- Select a deterministic class-balanced sample of unique labelled images.
+- Render source pixel XYXY boxes beside boxes reconstructed from normalized center XYWH.
+- Assert round-trip coordinate agreement within tolerance.
+- Export a contact sheet, per-image comparison PNGs, sample CSV, QA JSON and artifact checksums.
+- This batch is split-independent and does not consume or create train/validation/holdout manifests.
+
+**Acceptance:** all selected images decode; target-class coverage is reported; no unexplained geometry shifts or class mismatches appear; round-trip error is within tolerance; owner reviews the visuals. This is sampled QA, not complete manual review of the corpus.
 
 ## 6. Expected artifacts
 
