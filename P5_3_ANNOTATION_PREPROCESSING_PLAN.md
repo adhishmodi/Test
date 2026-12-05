@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5.3 — Annotation preprocessing |
-| Status | Batches 1–4 executed/reviewed; Notebook 04 implemented for batch 5; batch 5 execution/review and batch 6 remain |
+| Status | Batches 1–4 executed/reviewed; Notebook 04 executed but batch 5 is blocked pending official split-semantics review; Notebook 05 created for split-independent batch 6, execution/review pending |
 | Active dataset | MIO-TCD Localization |
 | Execution | Google Colab |
 | Source host | Kaggle |
