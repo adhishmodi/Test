@@ -1,4 +1,4 @@
-# P5.1 / P5.2 — MIO-TCD Dataset Readiness
+# P5.1–P5.3 — MIO-TCD Dataset Readiness
 
 | Field | Value |
 |---|---|
@@ -6,31 +6,31 @@
 | Active dataset | MIO-TCD Localization |
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
-| Validation environment | Google Colab |
-| Status | **P5.2 evidence captured; P5.3 implementation underway** |
-| Validation run | 2026-12-03 |
-| Evidence package | `mio_tcd_validation_outputs.zip` (reviewed; summary artifacts only, not committed) |
+| Execution environment | Google Colab |
+| Status | P5.3 preprocessing implementation; Notebook 02 execution and corrected Notebook 03 review pending |
+| Last reviewed | 2026-12-05 |
 
-## 1. Owner decision and validation evidence
+## 1. Dataset selection and source validation evidence
 
-The project owner selected MIO-TCD Localization as the active dataset, replacing BDD100K.
+The project owner selected MIO-TCD Localization, replacing the historical BDD100K selection. Notebook 01 was executed in Colab and its output ZIP was reviewed on 2026-12-03.
 
-The owner executed [01 — MIO-TCD dataset validation in Colab](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) and supplied its output ZIP. The report identifies `MIO-TCD-Localization/gt_train.csv` as the inspected annotation file.
+The inspected annotation file is MIO-TCD-Localization/gt_train.csv. Its schema is image_id, class, xmin, ymin, xmax, ymax.
 
-### 1.1 Dataset-level results
+### 1.1 Notebook 01 results
 
-| Check | Observed result | Interpretation |
-|---|---:|---|
-| Annotation rows | 351,549 | Rows inspected in `gt_train.csv` |
-| Unique annotated image IDs | 110,000 | IDs represented in the annotation CSV |
-| Image files discovered | 137,743 | Files found by the notebook's discovery logic |
-| Missing/ambiguous annotated image IDs | 0 | All annotated IDs resolved under that logic |
-| Invalid/non-finite/zero-area boxes | 5 | All five recorded rows have zero width or zero height |
-| Image dimension/decode audit | 1,000 images | Sample only, not a full-corpus audit |
-| Issues in sampled dimension/decode audit | 0 | No sampled image failed the recorded check |
-| Visual annotation previews | 12 images | Generated as a spot-check, not a full annotation review |
+| Check | Observed result |
+|---|---:|
+| Annotation rows | 351,549 |
+| Unique annotated image IDs | 110,000 |
+| Image files discovered | 137,743 |
+| Missing/ambiguous annotated image IDs | 0 |
+| Invalid/non-finite/zero-area boxes | 5 |
+| Images in sampled dimension/decode audit | 1,000 |
+| Issues in sampled audit | 0 |
+| Visual annotation previews | 12 |
+| Source classes | 11 |
 
-The five invalid rows are retained in the diagnostic CSV and must be excluded or explicitly handled by preprocessing. They must not be silently repaired:
+The five known invalid rows are retained in the diagnostic CSV. Four have zero width and one has zero height. They must not be silently repaired.
 
 | Image ID | Source class | xmin | ymin | xmax | ymax | Issue |
 |---|---|---:|---:|---:|---:|---|
@@ -40,11 +40,11 @@ The five invalid rows are retained in the diagnostic CSV and must be excluded or
 | 00047717 | car | 269 | 36 | 269 | 50 | Zero width |
 | 00066370 | pickup_truck | 64 | 62 | 64 | 71 | Zero width |
 
-The sampled image audit contains both 720×480 and 342×228 images. The aggregate bounding-box maxima are x=719 and y=479. Because the report does not establish the dimensions corresponding to every annotation row, this is **not** proof that all boxes are within their respective image bounds. A full annotation-to-image bounds audit is required before conversion.
+The sampled images include 720×480 and 342×228 dimensions. The 1,000-image sample does not establish full-corpus image integrity or annotation bounds.
 
-### 1.2 Actual source class distribution
+### 1.2 Source class distribution
 
-| Source class | Object count |
+| Source class | Objects |
 |---|---:|
 | car | 233,497 |
 | pickup_truck | 44,283 |
@@ -59,78 +59,94 @@ The sampled image audit contains both 720×480 and 342×228 images. The aggregat
 | motorcycle | 1,837 |
 | **Total** | **351,549** |
 
-The report confirms 11 observed source labels. The approved project mapping is recorded in `configs/data/mio_tcd_class_mapping.json`.
+## 2. Approved four-class mapping
 
-## 2. Evidence artifacts reviewed
+The canonical configuration is configs/data/mio_tcd_class_mapping.json, version 1.0.0.
 
-The ZIP contained:
-- `validation_report.md`
-- `validation_summary.json`
-- `class_distribution.csv`
-- `invalid_annotations.csv`
-- `missing_image_ids.csv`
-- `bounding_box_statistics.csv`
-- `sampled_image_dimensions.csv`
-- `sampled_dimension_issues.csv`
-- `annotation_preview.png`
+| Source label | Source count | Target |
+|---|---:|---|
+| car | 233,497 | car |
+| motorcycle | 1,837 | motorcycle |
+| bus | 10,598 | bus |
+| pickup_truck | 44,283 | truck |
+| articulated_truck | 9,301 | truck |
+| single_unit_truck | 5,741 | truck |
+| work_van | 8,709 | truck |
+| motorized_vehicle | 25,845 | Ignore |
+| pedestrian | 7,128 | Ignore |
+| non-motorized_vehicle | 2,350 | Ignore |
+| bicycle | 2,260 | Ignore |
 
-The preview contains 12 image overlays. It is useful for spot-checking, but cannot establish dataset-wide annotation correctness. The sampled dimension report covers 1,000 images only.
+Target IDs are car=0, motorcycle=1, bus=2 and truck=3. Ignored rows must remain accounted for in reports. No notebook may hardcode a different mapping.
 
-## 3. Colab credential and storage requirements
+For the observed source counts, 313,966 rows map to target classes before invalid-box rejection. Five known zero-area target rows imply 313,961 expected converted objects if the source files are unchanged and the full audit finds no additional mapped-row issues. These are expected counts for cross-checking, not values to hardcode into the pipeline.
 
-Create these entries in Colab Secrets and enable notebook access:
-- `KAGGLE_USERNAME`
-- `KAGGLE_KEY`
+## 3. Notebook 02 — full source audit
 
-Do not paste API credentials into cells, commit them, print them or include them in notebook outputs. Accept any dataset access conditions on Kaggle before downloading.
+Notebook 02 inventories source files and runs the shared full-corpus audit utility. It checks annotation parsing, unique image resolution, image decoding/dimensions, finite coordinates, positive box area, image bounds and duplicate annotations.
 
-Dataset files are stored under `/content/datasets` for the active runtime only. Colab storage is ephemeral; a reset requires another download. No Google Drive mount is required for this workflow.
+**Status:** notebook implemented; owner Colab execution/output review pending.
 
-## 4. Readiness checklist
+The audit uses the operational coordinate mode pixel_xyxy_exclusive, where the right/bottom coordinates are treated as exclusive bounds. The upstream loader/source implementation has not yet been independently inspected, so the official source-level coordinate semantics remain a limitation.
 
-| Check | Status | Evidence / next action |
-|---|---|---|
-| Owner selected MIO-TCD Localization | Done | Owner decision |
-| Kaggle source identified | Done | Dataset slug recorded above |
-| Validation notebook executed | Done | Owner-provided ZIP |
-| Annotation rows and unique image IDs counted | Done | Validation summary |
-| Actual source taxonomy and counts captured | Done | 11 labels in `class_distribution.csv` |
-| Annotated image IDs resolve | Passed in notebook audit | 0 missing/ambiguous IDs |
-| Invalid boxes identified | Done; 5 exceptions | Diagnostic rows listed above |
-| Image decoding/dimensions | Sample passed | 1,000-image sample; not full corpus |
-| Visual annotation spot-check | Generated | 12 overlays; broader review still useful |
-| Full annotation-to-image coordinate bounds | Pending | Join all annotation IDs to actual dimensions |
-| Coordinate convention | Operational mode recorded; source loader cross-check pending | Existing notebook uses pixel XYXY, positive extents and right/bottom bounds at image dimensions |
-| Official dataset terms | Identified as CC BY-NC-SA 4.0 | Kaggle mirror terms still need separate verification |
-| Split/leakage policy | Internal split policy documented; metadata inspection pending | No official val/test or sequence grouping established |
-| Four-class mapping | Approved | Versioned config defines all 11 source labels |
-| Preprocessing format and converter tests | Pending | P5.3 |
-| Detector compatibility verified | Pending | Later model smoke test |
+## 4. Notebook 03 — class mapping and conversion
 
-## 5. License and usage terms
+The previous Notebook 03 output ZIP was reviewed. It is **not accepted** as the final preprocessing output because:
 
-**Official source terms identified:** the MIO-TCD official dataset page states CC BY-NC-SA 4.0 and requests citation of the 2018 paper. This supports non-commercial academic/portfolio processing with attribution and share-alike obligations. The Kaggle mirror's independent terms have not yet been verified; do not redistribute source images, archives, full derived labels or trained weights until rights for those artifacts are confirmed.
+- The notebook ignored work_van, contradicting the approved configuration. This omitted 8,709 target objects.
+- The generated CSV stored absolute Colab image paths, which are not portable between runtimes.
+- The notebook contained duplicate image-indexing cells and did not consistently use the shared finite-value audit.
 
-Before public release, verify the Kaggle mirror's terms independently and assess the terms for each derived artifact/model weight. If terms are missing or ambiguous, do not redistribute that artifact; seek clarification from the rights holder.
+The corrected notebook must load the canonical mapping JSON, use stable source image IDs, write dataset-relative POSIX image paths, account for every source annotation as converted/rejected/ignored, and include audit diagnostics and checksums. It must fail on unknown source classes or unresolved/ambiguous images.
+
+**Status:** correction in progress; previous output is superseded and must not be used for split generation or training.
+
+## 5. Split and leakage policy
+
+The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
+- Internal split ratios: 80% train, 10% validation, 10% holdout.
+- Deterministic image-level hash assignment.
+- Seed: mio-tcd-p5-3-v1.
+- This is not an official benchmark split.
+- No camera/sequence grouping metadata has yet been established.
+
+Before Notebook 04 is designed or created, inspect all source metadata and documentation for official split, camera, sequence or temporal grouping. If grouping metadata exists, the split must be group-aware. If it does not, retain the documented image-level leakage limitation. Do not generate manifests until Notebook 02 and corrected Notebook 03 outputs are reviewed.
+
+## 6. License and provenance
+
+The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC-SA 4.0, with a citation request for Luo et al., “MIO-TCD: A new benchmark dataset for vehicle classification and localization” (2018).
+
+- Official dataset page: https://tcd.miovision.com/challenge/dataset.html
+- Paper DOI: https://doi.org/10.1109/TIP.2018.2848705
+- The Kaggle mirror's independent terms have not been verified.
+- Do not redistribute source images, source archives, full derived labels or trained weights until the applicable terms for each artifact are confirmed.
 
 This project record is not legal advice.
 
-## 6. Approved project class mapping
+## 7. Data handling
 
-The project target categories remain car, motorcycle, bus and truck. The mapping is approved and versioned in `configs/data/mio_tcd_class_mapping.json`.
+- Keep the original dataset on Kaggle.
+- Download into temporary Colab storage under /content.
+- No Google Drive dependency is required.
+- Colab runtime resets may require another download.
+- Keep datasets, raw images, full derived annotation files, archives, model weights, credentials and caches out of public GitHub.
+- Store notebook source, utilities, configs, tests and reviewed documentation in GitHub.
 
-P5.3 must not silently drop or remap source labels. The versioned mapping explicitly defines each source class, target ID and ignore rule; training, validation and inference must load the same configuration.
+## 8. Readiness gates
 
-Truck includes pickup trucks, articulated trucks, single-unit trucks and work vans. Generic `motorized_vehicle`, pedestrians, bicycles and non-motorized vehicles are explicitly ignored because they do not map reliably to the four target classes. All ignored counts remain reported.
+| Gate | Status |
+|---|---|
+| Dataset selection and Kaggle source | Complete |
+| Notebook 01 validation | Executed and reviewed |
+| Source class counts | Recorded |
+| Official MIO-TCD license page | Reviewed; Kaggle mirror terms pending |
+| Operational coordinate convention | Recorded; upstream loader confirmation pending |
+| Full-corpus annotation/image audit | Notebook 02 implemented; execution pending |
+| Approved class mapping | Complete and versioned |
+| Corrected class conversion | Pending corrected Notebook 03 execution/review |
+| Source metadata and grouping inspection | Pending |
+| Deterministic split manifests | Not started |
+| Visual QA | Pending |
+| Model training authorization | Not granted by this data-readiness record |
 
-## 7. Split and leakage policy
-
-Only `gt_train.csv` was established in the validation run. No official validation/test split or sequence/camera metadata has been established. P5.3 adopts a deterministic 80/10/10 image-level split of the labelled pool for internal train/validation/holdout only; it is not an official benchmark split and may not prevent sequence leakage. Check all source metadata before generating manifests.
-
-Inspect source documentation and metadata. If sequence/camera/time grouping is available, keep related frames together. Record fixed manifests and seeds before any training.
-
-## 8. P5.2 conclusion and exit status
-
-The notebook execution and its technical outputs have been reviewed. Basic integrity checks are encouraging: zero unresolved annotated image IDs, and no decode/dimension issues in the 1,000-image sample. Five zero-area boxes were identified and must be handled explicitly.
-
-P5.2 is **partially complete**: execution evidence is captured; the full annotation-to-image audit is now implemented in P5.3 and awaits Colab execution. The official loader coordinate convention and Kaggle mirror terms still need independent confirmation. The class mapping and internal split policy are documented. No model training, model evaluation or mAP measurement was performed. Model training is not authorized by this report.
+No detector training or model evaluation has been completed.
