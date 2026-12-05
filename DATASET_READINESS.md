@@ -115,7 +115,7 @@ The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
 - This is not an official benchmark split.
 - No camera/sequence grouping metadata has yet been established.
 
-Notebook 04 has been created with a mandatory source-metadata gate. At execution it inspects README.txt and every source CSV header/sample, records checksums and detects possible camera/sequence/video/group fields. If any candidate is found, it exports the evidence report and skips manifest generation until the image-to-group relationship is reviewed. If no explicit grouping key/reference is found, it uses the versioned deterministic image-level hash policy and records that related frames may cross partitions. Notebook 04 execution and output review are pending.
+Notebook 04 has been created with a mandatory source-metadata gate. At execution it inspects README.txt and every source CSV header/sample, records checksums and detects possible camera/sequence/video/group fields. If grouping candidates, explicit README grouping references, or README references to official/train/test/validation splits are found, it exports the evidence report and skips manifest generation until their meaning is reviewed. Only when those metadata gates pass does it use the versioned deterministic image-level hash policy and record that related frames may cross partitions. Notebook 04 execution and output review are pending.
 
 ## 6. License and provenance
 
