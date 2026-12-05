@@ -20,8 +20,8 @@
 5. Execute Notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
 6. Execute Notebook 02 and review the full source inventory and annotation/image audit. **Completed; output reviewed 2026-12-05.**
 7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; latest output with final guard assertions reviewed 2026-12-05.**
-8. Execute Notebook 04's source metadata review. It inspects README.txt and all source CSV schemas before splitting; if a grouping key or explicit grouping reference is found, manifest generation stops pending review. Otherwise it applies the documented internal image-level hash policy and records the leakage limitation. **Notebook created; execution/output review pending.**
-9. Complete visual QA in Notebook 05.
+8. Execute Notebook 04's source metadata review. **Executed; output ZIP reviewed 2026-12-05.** It reported no grouping-column candidates or README grouping mentions, but README split references were present, so no manifests were generated. The README describes 110,000 training images and 27,743 testing images; inspect how the official pool maps to image files before defining an internal validation/holdout split. The output's generic blocker wording is corrected in the Notebook 04 code in this PR; rerun it after merge.
+9. Execute Notebook 05 visual QA independently on the labelled `gt_train.csv` pool. It compares source XYXY boxes with normalized-XYWH round-trip overlays and does not require split manifests. **Notebook created; execution/output review pending.**
 10. Revalidate the detector environment and perform a one-batch smoke test in Notebook 06 only after data gates pass.
 11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch.
 
