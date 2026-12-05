@@ -6,7 +6,7 @@
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | P5.3 preprocessing in progress |
+| Status | Notebook 04 created; metadata review and split execution pending |
 | Last updated | 2026-12-05 |
 
 ## 1. Dataset requirements
