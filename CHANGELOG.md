@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Notebook 03 final rerun reviewed; Notebook 04 added
+- Reviewed the latest Notebook 03 output ZIP; final path, normalized-range, source-class-coverage and row-accounting checks passed for the supplied dataset snapshot.
+- Added Notebook 04 with a docs-first contract for README/CSV metadata inspection and deterministic split-manifest generation.
+- Notebook 04 blocks manifest creation when possible camera/sequence/video/group identifiers require interpretation; otherwise it uses the approved internal image-level hash policy and records its leakage limitation.
+- Updated README, training plan, dataset readiness/research, notebook index and P5.3 plan.
+- Notebook 04 has not yet been executed; no split manifests have been reviewed or accepted. No model training/evaluation performed.
+
+
 ## 2026-12-05 — Notebook 02/03 execution results reviewed
 - Reviewed the owner-provided Notebook 02 full-corpus audit ZIP: 351,549 source rows, 110,000 annotated image IDs resolved, 137,743 images discovered, zero unresolved IDs, zero image decode errors and five zero-area invalid annotations.
 - Reviewed the corrected Notebook 03 output ZIP: 313,961 target annotations converted, five mapped target rows rejected and 37,583 source rows explicitly ignored.
