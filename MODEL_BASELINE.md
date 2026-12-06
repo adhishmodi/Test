@@ -64,3 +64,16 @@ No accuracy target is predeclared. Establish one after a reproducible pilot.
 Earlier versions of this document selected YOLOX-S for BDD100K and described BDD100K-specific split and tracking methodology. Those assumptions are superseded for the active dataset. Retain the earlier Git history for traceability; consult the current MIO-TCD research and readiness documents for active decisions.
 
 **Current status:** No MIO-TCD model training, detector benchmark or evaluation has been performed.
+
+
+## 6. Notebook 06 implementation snapshot — 2026-12-06
+
+The implementation is prepared in PR #23 at `notebooks/colab/06_yolox_detector_smoke_test.ipynb`; it has **not** been executed in Colab, so runtime compatibility and the synthetic forward test remain unverified until the owner runs it.
+
+- YOLOX source is pinned to commit `e1052df71842031413f6030723c3607b839c80ce` (release `0.1.1rc0`); the notebook records hashes of key upstream source files.
+- The original YOLOX-S COCO experiment is 80-class. The project four-class mapping is verified from the canonical config, but the detector head is not silently changed.
+- Colab's installed torch/torchvision pair is preserved and recorded; helper import dependencies are pinned. Compatibility is determined by the runtime checks and synthetic forward, not by a claim made before execution.
+- The official model-zoo checkpoint URL is recorded, but its separate pretrained-weight license/redistribution terms were not clear in the reviewed official model-zoo/release material. No checkpoint is downloaded or loaded. The source-code license is not treated as a weight license.
+- The optional labelled filename-membership audit is disabled by default. Real labelled batch, loss/backward and training remain blocked; no images are read by the default path.
+
+This implementation does not approve training, create splits, or establish model accuracy/performance. Notebook 07 remains a separate approval.
