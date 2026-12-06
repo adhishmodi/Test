@@ -4,12 +4,12 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Notebooks 01–05 executed/reviewed; Notebook 04 generated no manifests; exact labelled-image membership and official split semantics remain unresolved |
+| Status | Notebooks 01–05 executed/reviewed; Notebook 06 implementation prepared in PR #23 but not executed; exact labelled-image membership and official split semantics remain unresolved |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
 | Code and documentation | GitHub: adhishmodi/Test |
-| Initial detector baseline | YOLOX-S; dependency compatibility, checkpoint provenance and separate weight-license checks pending |
+| Initial detector baseline | YOLOX-S source pinned; Colab compatibility not yet run; separate checkpoint-weight license blocked pending clarification |
 
 ## 1. Current execution workflow
 
@@ -22,7 +22,7 @@
 7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; latest output with final guard assertions reviewed 2026-12-05.**
 8. Execute Notebook 04's source metadata review. **Executed; output ZIP reviewed 2026-12-05 and independently rechecked by Z.ai on 2026-12-06.** No grouping-column candidates or README grouping mentions were found; README references to the predefined train/test pools and submission files triggered the safe block. The reviewed files indicate that `gt_train.csv` supplies labels for the 110,000-image training pool (351,549 annotation rows), while the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates, not labels. No manifests were generated. The exact mapping of all 110,000 labelled IDs to files in the expected training directory remains to be formally verified.
 9. Execute Notebook 05 visual QA independently on the labelled `gt_train.csv` pool. **Executed; output ZIP and visual evidence independently reviewed by Z.ai on 2026-12-06.** The reviewed report contains 12 sampled images, 33 target objects across all four target classes, and a maximum XYXY↔XYWH round-trip reconstruction error of approximately 1.1e-13 pixels. The sample QA passed; it is not a full manual review of every image.
-10. Prepare Notebook 06 using the approved [Notebook 06 plan](docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md). It establishes the detector environment and runs synthetic smoke tests. Real labelled-batch testing remains disabled until exact image membership is proven and the owner authorizes it. No training is allowed in Notebook 06.
+10. Review and merge the Notebook 06 implementation PR #23 when satisfied. The notebook establishes the Colab environment, initializes pinned YOLOX-S source and runs synthetic smoke tests. It has not been executed in Colab. The official checkpoint is not downloaded because separate weight-license terms remain unclear. The optional exact filename-membership audit is off by default; real labelled-batch testing is not implemented/enabled until membership is proven, reviewed and separately authorized. No training is allowed in Notebook 06.
 11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch and successful data/model/license gates.
 
 Colab runtimes are temporary. After a reset, download the dataset again. GPU availability and session limits vary; dataset validation and preprocessing do not inherently require a GPU.
@@ -36,7 +36,7 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; final guard additions executed and latest output reviewed 2026-12-05 |
 | [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata and official split references before any internal split | Executed; output reviewed 2026-12-05 and independently rechecked 2026-12-06; no manifests; exact split semantics and image membership unresolved |
 | [05 — Visual QA and export](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/05_mio_tcd_visual_qa.ipynb) | Compare source XYXY boxes with normalized XYWH round-trip overlays on deterministic class-balanced samples | Executed; output and visual evidence reviewed 2026-12-06; split-independent; sampled QA passed |
-| 06 — Detector environment and YOLOX-S smoke test | Inspect runtime, pin dependencies, initialize YOLOX-S, run synthetic forward test and assess official checkpoint; optional real batch only after exact membership proof and owner authorization | Plan approved 2026-12-06; implementation not started |
+| [06 — Detector environment and YOLOX-S smoke test](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/06_yolox_detector_smoke_test.ipynb) | Runtime inventory, pinned YOLOX source/helpers, architecture initialization, synthetic forward checks, checkpoint/license gate and optional metadata-only membership audit | Implementation in PR #23; not executed in Colab; checkpoint and real batch blocked |
 | 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Not authorized; separate approval required |
 
 Detailed Notebook 06 design, dependency candidates, checkpoint/license gate, cell structure, artifacts and Z.ai handoff are in [docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md](docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md).
