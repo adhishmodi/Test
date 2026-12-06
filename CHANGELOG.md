@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 — Notebook 04 blocker correction and Notebook 05 output review
+- Rechecked both owner-provided output ZIPs through the independent Z.ai review report shared by the project owner.
+- Notebook 04: confirmed no grouping-column candidates or README grouping references; README official/predefined split and submission references are the actual metadata-gate trigger. The reviewed package reports 110,000 labelled training images (`gt_train.csv`, 351,549 rows), a 27,743-image test pool without public ground truth in the inspected package, and prediction-format `your_result_*.csv` templates (220,360 train rows; 55,529 test rows) that must not be used as labels. No manifests were generated.
+- Corrected Notebook 04's blocker reason and next-step guidance so it distinguishes grouping metadata from official split/submission references. Rerun is required after merge.
+- Notebook 05: output manifests/checksums passed; 12 sampled images, 33 target objects across all four classes, approximately 1.1e-13 px maximum XYXY↔XYWH round-trip error, and inspected overlays passed visual review. Marked sampled QA reviewed, not full manual corpus review.
+- Updated dataset readiness/research, training plan, P5.3 plan and notebook index. Added a dedicated Z.ai + ChatGPT collaboration guide.
+- No split manifests, detector training, model evaluation or deployment are authorized by this update.
+
 ## 2026-12-05 — Notebook 04 metadata gate reviewed; Notebook 05 added
 - Reviewed the Notebook 04 output ZIP: README and three source CSV files were inventoried with hashes, schemas, row counts and samples.
 - No grouping-column candidates or explicit README grouping mentions were reported; README references to the predefined 110,000-image training and 27,743-image testing pools caused the safe metadata block. No split manifests were generated.
