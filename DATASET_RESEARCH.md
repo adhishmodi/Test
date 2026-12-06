@@ -6,7 +6,7 @@
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Notebook 04 created; metadata review and split execution pending |
+| Status | Notebook 04 executed; split-manifest generation blocked pending official split-semantics review; Notebook 05 created, execution pending |
 | Last updated | 2026-12-05 |
 
 ## 1. Dataset requirements
@@ -52,9 +52,13 @@ Full-corpus image resolution, decode, finite-coordinate, positive-area, bounds a
 
 The versioned internal policy uses deterministic image-level hashing with 80/10/10 train/validation/holdout ratios and seed mio-tcd-p5-3-v1. It is not an official benchmark split. Camera/sequence/temporal grouping has not yet been established.
 
-Notebook 04 is now documented and created. At runtime it inspects README.txt and all source CSV schemas before assigning splits. If potential grouping identifiers, explicit README grouping references, or README references to official/train/test/validation splits are found, it stops and exports a metadata report for review. Only when those metadata gates pass does it apply the approved deterministic image-level policy and record the remaining related-frame leakage limitation. Notebook 04 has not yet been executed; the metadata result is therefore not yet established.
+Notebook 04 was executed and its output ZIP reviewed on 2026-12-05. The metadata report covered `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`. It found no grouping-column candidates or explicit README grouping mentions. It did find README references describing 110,000 training images and 27,743 testing images, so manifest generation was correctly blocked pending review of the official split semantics and how those pools map to image files. The output's reason string inaccurately says grouping metadata was detected; this PR corrects the explanation and requires a rerun after merge. Do not use the companion `your_result_*.csv` files as ground truth or create internal splits until official membership is understood.
 
-## 6. License and provenance
+## 6. Notebook 05 — split-independent visual QA
+
+Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`. It validates the conversion geometry on a deterministic class-balanced sample from labelled `gt_train.csv`, comparing source XYXY boxes with boxes reconstructed from normalized XYWH. It reruns the shared audit and exports per-image overlays, a contact sheet, a sample index, a QA summary and checksums. It neither depends on split manifests nor makes any split assignment. Execution and visual review are pending; this is not detector evaluation or a full manual review of the corpus.
+
+## 7. License and provenance
 
 The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC-SA 4.0. It requests citation of Luo et al., “MIO-TCD: A new benchmark dataset for vehicle classification and localization” (2018).
 
@@ -64,15 +68,15 @@ The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC
 
 Do not redistribute source images, archives, full derived labels or trained weights until the applicable terms are confirmed. Dataset licensing and software/model licensing are separate checks.
 
-## 7. Data handling
+## 8. Data handling
 
 Keep MIO-TCD on Kaggle and download it to temporary Colab storage. GitHub stores code, notebooks, tests, configuration and reviewed documentation. Do not commit dataset files, raw media, full derived labels, model weights, checkpoints, credentials or caches. Google Drive is not required by the active workflow.
 
-## 8. Historical BDD100K research
+## 9. Historical BDD100K research
 
 BDD100K was researched and previously selected in November 2026. The owner replaced it with MIO-TCD Localization on 2026-12-02. BDD100K-specific category IDs, licensing assumptions, annotation schema and split recommendations are historical and must not be applied to MIO-TCD.
 
-## 9. Model implications
+## 10. Model implications
 
 YOLOX-S remains the approved initial detector baseline direction from ADR-024, but its exact checkpoint, package compatibility and license must be revalidated for this dataset and Colab environment. Do not start the detector smoke test or training until the data audit, conversion, split and license gates are passed.
 

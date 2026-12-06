@@ -13,8 +13,8 @@ Start with [Notebook 01 — dataset validation](https://colab.research.google.co
 1. **Notebook 01 — Dataset validation:** executed and reviewed.
 2. **Notebook 02 — Source inventory and full annotation audit:** executed; full-corpus output ZIP reviewed 2026-12-05.
 3. **Notebook 03 — Approved class mapping and annotation conversion:** corrected implementation and final guard additions executed; latest output ZIP reviewed 2026-12-05. All 11 source labels are accounted for, including work_van → truck; paths are dataset-relative and row accounting passes.
-4. **Notebook 04 — Metadata review and deterministic split manifests:** created; execution and output review pending. It inspects README/CSV metadata first and blocks manifest generation when potential grouping identifiers require review.
-5. **Notebook 05 — Visual QA and export:** planned; depends on reviewed Notebook 04 manifests.
+4. **Notebook 04 — Metadata review and deterministic split manifests:** executed; output ZIP reviewed 2026-12-05. No grouping columns/references were found, but README references predefined train/test files, so manifest generation was correctly blocked pending official split-semantics review. The original summary reason was imprecise and is corrected in this PR; rerun Notebook 04 after merge.
+5. **Notebook 05 — Visual QA and export:** created. It independently checks source-vs-normalized-box overlays on the labelled `gt_train.csv` pool and does not consume or create split manifests. Execution/output review pending.
 6. **Notebook 06 — Detector environment and smoke test:** later model-compatibility stage.
 7. **Notebook 07 — Baseline training and evaluation:** blocked until data, split, model and license gates pass.
 

@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Notebooks 01–03 executed/reviewed; Notebook 04 created, execution pending; visual QA and training remain blocked |
+| Status | Notebooks 01–03 executed/reviewed; Notebook 04 executed but manifest generation blocked pending official split-semantics review; Notebook 05 created, execution pending |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
@@ -20,8 +20,8 @@
 5. Execute Notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
 6. Execute Notebook 02 and review the full source inventory and annotation/image audit. **Completed; output reviewed 2026-12-05.**
 7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; latest output with final guard assertions reviewed 2026-12-05.**
-8. Execute Notebook 04's source metadata review. It inspects README.txt and all source CSV schemas before splitting; if a grouping key or explicit grouping reference is found, manifest generation stops pending review. Otherwise it applies the documented internal image-level hash policy and records the leakage limitation. **Notebook created; execution/output review pending.**
-9. Complete visual QA in Notebook 05.
+8. Execute Notebook 04's source metadata review. **Executed; output ZIP reviewed 2026-12-05.** It reported no grouping-column candidates or README grouping mentions, but README split references were present, so no manifests were generated. The README describes 110,000 training images and 27,743 testing images; inspect how the official pool maps to image files before defining an internal validation/holdout split. The output's generic blocker wording is corrected in the Notebook 04 code in this PR; rerun it after merge.
+9. Execute Notebook 05 visual QA independently on the labelled `gt_train.csv` pool. It compares source XYXY boxes with normalized-XYWH round-trip overlays and does not require split manifests. **Notebook created; execution/output review pending.**
 10. Revalidate the detector environment and perform a one-batch smoke test in Notebook 06 only after data gates pass.
 11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch.
 
@@ -34,8 +34,8 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | [01 — Dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, annotation counts, image references, sampled checks and visual preview | Executed; output reviewed |
 | [02 — Source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Executed; full output reviewed 2026-12-05 |
 | [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; final guard additions executed and latest output reviewed 2026-12-05 |
-| [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata; generate reproducible manifests only if grouping review passes | Created; not executed/reviewed |
-| 05 — Visual QA and export | Compare source and converted boxes, render class/edge-case previews and package a report | Planned; waits for reviewed Notebook 04 output |
+| [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata and official split references before any internal split | Executed; output reviewed 2026-12-05; blocked pending official split-semantics review; rerun after blocker-text correction |
+| [05 — Visual QA and export](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/05_mio_tcd_visual_qa.ipynb) | Compare source XYXY boxes with normalized XYWH round-trip overlays on deterministic class-balanced samples | Created; split-independent; execution/output review pending |
 | 06 — Detector environment and smoke test | Verify YOLOX-S package/checkpoint/license and run one-batch forward/loss/backward | Blocked on data gates and separate approval |
 | 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Blocked on data/model gates and separate approval |
 

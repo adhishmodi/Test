@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Notebook 04 metadata gate reviewed; Notebook 05 added
+- Reviewed the Notebook 04 output ZIP: README and three source CSV files were inventoried with hashes, schemas, row counts and samples.
+- No grouping-column candidates or explicit README grouping mentions were reported; README references to the predefined 110,000-image training and 27,743-image testing pools caused the safe metadata block. No split manifests were generated.
+- Corrected Notebook 04's explanation so it identifies README split references rather than incorrectly claiming grouping metadata was detected; rerun is required after merge.
+- Added Notebook 05 for split-independent visual QA of source XYXY versus normalized XYWH round-trip overlays on a deterministic class-balanced sample.
+- Updated README, training plan, dataset research/readiness, notebook index and P5.3 plan.
+- Notebook 05 has not been executed; no visual QA results, split manifests, detector training or model evaluation are claimed.
+
 ## 2026-12-05 — Notebook 03 final rerun reviewed; Notebook 04 added
 - Reviewed the latest Notebook 03 output ZIP; final path, normalized-range, source-class-coverage and row-accounting checks passed for the supplied dataset snapshot.
 - Added Notebook 04 with a docs-first contract for README/CSV metadata inspection and deterministic split-manifest generation.

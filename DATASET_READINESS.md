@@ -7,7 +7,7 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Notebooks 01–03 executed/reviewed; Notebook 04 created, execution pending; visual QA remains |
+| Status | Notebooks 01–03 executed/reviewed; Notebook 04 executed and blocked pending official split-semantics review; Notebook 05 created, execution pending |
 | Last reviewed | 2026-12-05 |
 
 ## 1. Dataset selection and source validation evidence
@@ -115,9 +115,13 @@ The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
 - This is not an official benchmark split.
 - No camera/sequence grouping metadata has yet been established.
 
-Notebook 04 has been created with a mandatory source-metadata gate. At execution it inspects README.txt and every source CSV header/sample, records checksums and detects possible camera/sequence/video/group fields. If grouping candidates, explicit README grouping references, or README references to official/train/test/validation splits are found, it exports the evidence report and skips manifest generation until their meaning is reviewed. Only when those metadata gates pass does it use the versioned deterministic image-level hash policy and record that related frames may cross partitions. Notebook 04 execution and output review are pending.
+Notebook 04 was executed and its output ZIP reviewed on 2026-12-05. The report inspected `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`, including hashes, headers, row counts and sample rows. It found no grouping-column candidates and no explicit README camera/sequence/grouping mentions. However, the README describes a predefined 110,000-image training pool and 27,743-image testing pool and references the companion result files. The metadata gate therefore correctly generated no manifests. The current output's generic reason text says grouping metadata was detected even though the grouping lists are empty; this PR corrects the reason to identify README split references as the blocker. Rerun Notebook 04 after merge to regenerate the corrected report. Do not treat the companion `your_result_*.csv` files as ground truth or create an internal split until official split membership and image-file relationships are understood.
 
-## 6. License and provenance
+## 6. Notebook 05 — visual QA and export
+
+Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`. It is intentionally independent of split manifests and operates only on the labelled `gt_train.csv` pool. It reruns the shared image/annotation audit, selects a deterministic class-balanced sample, compares source pixel XYXY overlays with normalized XYWH round-trip reconstructions, and exports a contact sheet, per-image comparisons, sample index, summary and checksums. It does not use the companion random-result CSVs, create splits, train a model or evaluate detector performance. Colab execution and owner review remain pending.
+
+## 7. License and provenance
 
 The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC-SA 4.0, with a citation request for Luo et al., “MIO-TCD: A new benchmark dataset for vehicle classification and localization” (2018).
 
@@ -128,7 +132,7 @@ The official MIO-TCD dataset page was reviewed on 2026-12-03 and states CC BY-NC
 
 This project record is not legal advice.
 
-## 7. Data handling
+## 8. Data handling
 
 - Keep the original dataset on Kaggle.
 - Download into temporary Colab storage under /content.
@@ -137,7 +141,7 @@ This project record is not legal advice.
 - Keep datasets, raw images, full derived annotation files, archives, model weights, credentials and caches out of public GitHub.
 - Store notebook source, utilities, configs, tests and reviewed documentation in GitHub.
 
-## 8. Readiness gates
+## 9. Readiness gates
 
 | Gate | Status |
 |---|---|

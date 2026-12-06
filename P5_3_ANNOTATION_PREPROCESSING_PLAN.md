@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5.3 — Annotation preprocessing |
-| Status | Batches 1–4 executed/reviewed; Notebook 04 implemented for batch 5; batch 5 execution/review and batch 6 remain |
+| Status | Batches 1–4 executed/reviewed; Notebook 04 executed but batch 5 is blocked pending official split-semantics review; Notebook 05 created for split-independent batch 6, execution/review pending |
 | Active dataset | MIO-TCD Localization |
 | Execution | Google Colab |
 | Source host | Kaggle |
@@ -112,8 +112,8 @@ These results apply to the supplied Kaggle dataset snapshot. Keep full derived l
 | 01 | Dataset validation | Initial schema, class, image-reference and sampled visual checks | Executed and reviewed |
 | 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Executed; output reviewed 2026-12-05 |
 | 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; final guard assertions executed and latest output reviewed 2026-12-05 |
-| 04 | Metadata review and deterministic split manifests | Inspect README and all CSV schemas; generate reproducible manifests only if grouping review passes | Created; execution/output review pending |
-| 05 | Visual QA and export | Compare source and converted overlays and produce review package | Planned; waits for reviewed Notebook 04 manifests |
+| 04 | Metadata review and deterministic split manifests | Inspect README/CSV metadata and official split references before internal splitting | Executed; output reviewed 2026-12-05; blocked pending official split-semantics review; corrected blocker text in this PR |
+| 05 | Visual QA and export | Compare source XYXY boxes with normalized XYWH round-trip overlays on a deterministic class-balanced sample | Created; split-independent; execution/output review pending |
 
 The detector environment smoke test and baseline training are separate later steps in TRAINING_PLAN.md.
 
@@ -176,16 +176,21 @@ Notebook 04 is implemented at notebooks/colab/04_mio_tcd_split_manifests.ipynb.
 - Report image/object counts by split and target class.
 - Record source, mapping, policy and manifest checksums.
 
-**Acceptance:** metadata review is captured; manifests are deterministic and mutually exclusive; image accounting is complete; leakage limitations are explicit. Notebook 04 code is committed, but Colab execution and output review remain pending.
+**Acceptance:** metadata review is captured; official train/test semantics and image membership are understood; any internal manifests preserve the official test pool and are deterministic/mutually exclusive; leakage limitations are explicit. The 2026-12-05 output ZIP shows no grouping columns/references but does show README split references, so no manifests were generated. Notebook 04's summary reason is corrected in this PR and must be rerun after merge.
 
 ### Batch 6 — Visual QA and export
 
-- Render source and converted boxes for identical images.
-- Include all four target classes, small objects, crowded scenes, mixed image dimensions and boundary boxes.
-- Generate contact sheets and comparison artifacts.
-- Review labels, alignment, coordinate scaling and path resolution.
+Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`.
 
-**Acceptance:** no unexplained shifts, class swaps or missing mapped objects; unresolved examples are documented.
+- Run the shared full-corpus audit on the labelled `gt_train.csv` pool.
+- Use the canonical mapping configuration; do not duplicate class decisions.
+- Select a deterministic class-balanced sample of unique labelled images.
+- Render source pixel XYXY boxes beside boxes reconstructed from normalized center XYWH.
+- Assert round-trip coordinate agreement within tolerance.
+- Export a contact sheet, per-image comparison PNGs, sample CSV, QA JSON and artifact checksums.
+- This batch is split-independent and does not consume or create train/validation/holdout manifests.
+
+**Acceptance:** all selected images decode; target-class coverage is reported; no unexplained geometry shifts or class mismatches appear; round-trip error is within tolerance; owner reviews the visuals. This is sampled QA, not complete manual review of the corpus.
 
 ## 6. Expected artifacts
 
@@ -199,8 +204,8 @@ Keep full-corpus artifacts in temporary Colab storage or approved private storag
 - annotations_normalized_xywh.csv
 - target_annotation_rejections.csv
 - preprocessing_summary.json
-- split manifests (after Notebook 04)
-- visual QA contact sheet (after Notebook 05)
+- split manifests (only after official split semantics are resolved in Notebook 04)
+- visual QA contact sheet and per-image comparisons (Notebook 05)
 - artifact_manifest.json
 
 GitHub may store notebooks, source code, tests, approved configuration, documentation and small curated non-sensitive summaries. Never commit dataset images, original archives, full derived labels, weights, credentials or caches.
