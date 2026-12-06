@@ -4,12 +4,12 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Notebooks 01–05 executed/reviewed; Notebook 04 manifest generation remains blocked pending official split-semantics and image-membership resolution |
+| Status | Notebooks 01–05 executed/reviewed; Notebook 04 generated no manifests; exact labelled-image membership and official split semantics remain unresolved |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
 | Code and documentation | GitHub: adhishmodi/Test |
-| Initial detector baseline | YOLOX-S; compatibility and license checks pending |
+| Initial detector baseline | YOLOX-S; dependency compatibility, checkpoint provenance and separate weight-license checks pending |
 
 ## 1. Current execution workflow
 
@@ -20,10 +20,10 @@
 5. Execute Notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
 6. Execute Notebook 02 and review the full source inventory and annotation/image audit. **Completed; output reviewed 2026-12-05.**
 7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; latest output with final guard assertions reviewed 2026-12-05.**
-8. Execute Notebook 04's source metadata review. **Executed; output ZIP reviewed 2026-12-05 and independently rechecked by Z.ai on 2026-12-06.** No grouping-column candidates or README grouping mentions were found; README references to the predefined train/test pools and submission files triggered the safe block. The reviewed files indicate that `gt_train.csv` supplies labels for the 110,000-image training pool (351,549 annotation rows), while the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates, not labels. No manifests were generated. Notebook 04's blocker explanation is corrected in this PR; rerun it after merge.
+8. Execute Notebook 04's source metadata review. **Executed; output ZIP reviewed 2026-12-05 and independently rechecked by Z.ai on 2026-12-06.** No grouping-column candidates or README grouping mentions were found; README references to the predefined train/test pools and submission files triggered the safe block. The reviewed files indicate that `gt_train.csv` supplies labels for the 110,000-image training pool (351,549 annotation rows), while the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates, not labels. No manifests were generated. The exact mapping of all 110,000 labelled IDs to files in the expected training directory remains to be formally verified.
 9. Execute Notebook 05 visual QA independently on the labelled `gt_train.csv` pool. **Executed; output ZIP and visual evidence independently reviewed by Z.ai on 2026-12-06.** The reviewed report contains 12 sampled images, 33 target objects across all four target classes, and a maximum XYXY↔XYWH round-trip reconstruction error of approximately 1.1e-13 pixels. The sample QA passed; it is not a full manual review of every image.
-10. Revalidate the detector environment and perform a one-batch smoke test in Notebook 06 only after data gates pass.
-11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch.
+10. Prepare Notebook 06 using the approved [Notebook 06 plan](docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md). It establishes the detector environment and runs synthetic smoke tests. Real labelled-batch testing remains disabled until exact image membership is proven and the owner authorizes it. No training is allowed in Notebook 06.
+11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch and successful data/model/license gates.
 
 Colab runtimes are temporary. After a reset, download the dataset again. GPU availability and session limits vary; dataset validation and preprocessing do not inherently require a GPU.
 
@@ -34,10 +34,12 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | [01 — Dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, annotation counts, image references, sampled checks and visual preview | Executed; output reviewed |
 | [02 — Source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Executed; full output reviewed 2026-12-05 |
 | [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; final guard additions executed and latest output reviewed 2026-12-05 |
-| [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata and official split references before any internal split | Executed; output reviewed 2026-12-05 and independently rechecked 2026-12-06; blocked pending official split-semantics and image-membership resolution; rerun after this correction PR is merged |
+| [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata and official split references before any internal split | Executed; output reviewed 2026-12-05 and independently rechecked 2026-12-06; no manifests; exact split semantics and image membership unresolved |
 | [05 — Visual QA and export](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/05_mio_tcd_visual_qa.ipynb) | Compare source XYXY boxes with normalized XYWH round-trip overlays on deterministic class-balanced samples | Executed; output and visual evidence reviewed 2026-12-06; split-independent; sampled QA passed |
-| 06 — Detector environment and smoke test | Verify YOLOX-S package/checkpoint/license and run one-batch forward/loss/backward | Blocked on data gates and separate approval |
-| 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Blocked on data/model gates and separate approval |
+| 06 — Detector environment and YOLOX-S smoke test | Inspect runtime, pin dependencies, initialize YOLOX-S, run synthetic forward test and assess official checkpoint; optional real batch only after exact membership proof and owner authorization | Plan approved 2026-12-06; implementation not started |
+| 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Not authorized; separate approval required |
+
+Detailed Notebook 06 design, dependency candidates, checkpoint/license gate, cell structure, artifacts and Z.ai handoff are in [docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md](docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md).
 
 Before any future notebook is created, inspect this plan, notebooks/README.md, the active phase plan, adjacent notebooks, source metadata and supporting utilities/tests. Define its purpose and prerequisites in documentation first.
 
@@ -78,16 +80,17 @@ P5.3 does not train a detector, select a final model, benchmark mAP, implement t
 - Do not silently clip or repair invalid boxes.
 - The internal 80/10/10 policy is not an official benchmark split.
 - Inspect camera/sequence/temporal metadata before selecting image-level versus group-aware splitting.
+- Do not create split manifests or decide the split strategy as part of Notebook 06.
 
 ## 6. Model baseline — pending revalidation
 
-YOLOX-S is the approved initial baseline direction, not permission to begin training. Before the smoke test:
+YOLOX-S is the approved initial baseline direction, not permission to begin training. Before baseline training:
 - Verify the exact repository and package version.
 - Verify pretrained checkpoint source, checksum and separate license terms.
-- Confirm annotation conversion and class ordering.
+- Confirm architecture/checkpoint compatibility and the four-class head strategy.
 - Inspect Colab GPU model, VRAM, RAM, Python, PyTorch and CUDA versions.
-- Run a one-batch forward/loss/backward smoke test.
-- Record measured memory and execution time.
+- Complete Notebook 06 synthetic smoke tests and, only after the data gate, the optional tiny-batch test.
+- Obtain separate owner approval for Notebook 07 training.
 
 Do not reuse an old BDD100K recipe without revalidating the dataset and labels.
 
@@ -119,6 +122,6 @@ Notebook 03 conversion:
 
 These results apply to the supplied dataset snapshot. Keep full derived labels and ZIPs private.
 
-## 9. Current status
+## 9. Current status and next action
 
-**Next action:** after this correction PR is merged, rerun Notebook 04 and share its corrected output ZIP for review. In parallel, investigate official split membership and label availability. Do not begin detector training or create internal manifests until the split policy is explicitly approved.
+**Next action:** complete the Notebook 06 documentation PR, then prepare the separate Notebook 06 implementation PR. Before any real labelled-batch test, produce and obtain owner approval for the exact 110,000-ID-to-training-files membership report. Do not begin detector training or create internal manifests until the split policy is explicitly approved.
