@@ -13,8 +13,8 @@ Start with [Notebook 01 — dataset validation](https://colab.research.google.co
 1. **Notebook 01 — Dataset validation:** executed and reviewed.
 2. **Notebook 02 — Source inventory and full annotation audit:** executed; full-corpus output ZIP reviewed 2026-12-05.
 3. **Notebook 03 — Approved class mapping and annotation conversion:** corrected implementation and final guard additions executed; latest output ZIP reviewed 2026-12-05. All 11 source labels are accounted for, including work_van → truck; paths are dataset-relative and row accounting passes.
-4. **Notebook 04 — Metadata review and deterministic split manifests:** executed; output ZIP reviewed 2026-12-05. No grouping columns/references were found, but README references predefined train/test files, so manifest generation was correctly blocked pending official split-semantics review. The original summary reason was imprecise and is corrected in this PR; rerun Notebook 04 after merge.
-5. **Notebook 05 — Visual QA and export:** created. It independently checks source-vs-normalized-box overlays on the labelled `gt_train.csv` pool and does not consume or create split manifests. Execution/output review pending.
+4. **Notebook 04 — Metadata review and deterministic split manifests:** executed; output ZIP reviewed 2026-12-05 and independently rechecked 2026-12-06. No grouping columns/references were found, but README references to predefined train/test pools and submission files correctly blocked manifest generation. The reviewed package indicates 110,000 labelled training images (`gt_train.csv`, 351,549 annotation rows) and a 27,743-image test pool without public ground truth in the inspected package. The `your_result_*.csv` files are prediction-format templates, not labels. Blocker wording is corrected in this PR; rerun after merge.
+5. **Notebook 05 — Visual QA and export:** executed; output ZIP independently reviewed by Z.ai on 2026-12-06. Twelve sampled images and 33 target objects cover all four classes; maximum coordinate round-trip error is approximately 1.1e-13 pixels. The sampled visual QA passed; it is not full manual corpus review.
 6. **Notebook 06 — Detector environment and smoke test:** later model-compatibility stage.
 7. **Notebook 07 — Baseline training and evaluation:** blocked until data, split, model and license gates pass.
 
@@ -40,3 +40,4 @@ Do not upload the dataset, raw images, full derived annotation files, credential
 - [Colab notebook index](notebooks/README.md)
 - [Architecture decisions](DECISIONS.md)
 - [AI collaboration rules](AI_COLLABORATION.md)
+- [Z.ai + ChatGPT side-by-side workflow](ZAI_COLLABORATION.md)

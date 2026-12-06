@@ -7,8 +7,8 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Notebooks 01–03 executed/reviewed; Notebook 04 executed and blocked pending official split-semantics review; Notebook 05 created, execution pending |
-| Last reviewed | 2026-12-05 |
+| Status | Notebooks 01–05 executed/reviewed; Notebook 04 manifest generation remains blocked pending official split-semantics and image-membership resolution |
+| Last reviewed | 2026-12-06 |
 
 ## 1. Dataset selection and source validation evidence
 
@@ -115,11 +115,11 @@ The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
 - This is not an official benchmark split.
 - No camera/sequence grouping metadata has yet been established.
 
-Notebook 04 was executed and its output ZIP reviewed on 2026-12-05. The report inspected `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`, including hashes, headers, row counts and sample rows. It found no grouping-column candidates and no explicit README camera/sequence/grouping mentions. However, the README describes a predefined 110,000-image training pool and 27,743-image testing pool and references the companion result files. The metadata gate therefore correctly generated no manifests. The current output's generic reason text says grouping metadata was detected even though the grouping lists are empty; this PR corrects the reason to identify README split references as the blocker. Rerun Notebook 04 after merge to regenerate the corrected report. Do not treat the companion `your_result_*.csv` files as ground truth or create an internal split until official split membership and image-file relationships are understood.
+Notebook 04's output ZIP was reviewed on 2026-12-05 and independently rechecked by Z.ai on 2026-12-06. The report inspected `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`, including hashes, headers, row counts and sample rows. It found no grouping-column candidates and no explicit README camera/sequence/grouping mentions. The README references predefined train/test pools and submission files, so the metadata gate correctly generated no manifests. The reviewed package evidence indicates that `gt_train.csv` contains ground-truth annotations for the 110,000-image labelled training pool (351,549 annotation rows); the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates with confidence/class fields, not ground-truth labels. The Notebook 04 blocker message in the current main branch inaccurately attributes the stop to grouping metadata; this PR changes it to report the actual trigger(s), including README split/submission references. Rerun Notebook 04 after this PR is merged. Do not use the result templates as labels or create internal splits until official pool membership and image-file relationships are understood.
 
 ## 6. Notebook 05 — visual QA and export
 
-Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`. It is intentionally independent of split manifests and operates only on the labelled `gt_train.csv` pool. It reruns the shared image/annotation audit, selects a deterministic class-balanced sample, compares source pixel XYXY overlays with normalized XYWH round-trip reconstructions, and exports a contact sheet, per-image comparisons, sample index, summary and checksums. It does not use the companion random-result CSVs, create splits, train a model or evaluate detector performance. Colab execution and owner review remain pending.
+Notebook 05 at `notebooks/colab/05_mio_tcd_visual_qa.ipynb` was executed and its output ZIP independently reviewed by Z.ai on 2026-12-06. Both artifact manifests passed SHA-256 and byte-size verification. The QA report's 12 sampled images and 33 target objects reconcile with the sample CSV; all four target classes are represented. The maximum XYXY↔XYWH reconstruction error was approximately 1.1e-13 pixels, and the inspected contact sheet/comparison images showed aligned boxes and correct labels. Notebook 05 is split-independent and does not consume or create split manifests. This is sampled visual QA, not a full manual review of the corpus or detector evaluation.
 
 ## 7. License and provenance
 
@@ -153,9 +153,9 @@ This project record is not legal advice.
 | Full-corpus annotation/image audit | Executed and reviewed 2026-12-05 |
 | Approved class mapping | Complete and versioned |
 | Corrected class conversion | Executed and reviewed 2026-12-05 |
-| Source metadata and grouping inspection | Notebook 04 runtime review pending |
-| Deterministic split manifests | Notebook 04 created; execution/output review pending |
-| Visual QA | Pending |
+| Source metadata and grouping inspection | Executed/reviewed; no grouping fields found; README split references require resolution |
+| Deterministic split manifests | Blocked; none generated pending official pool membership and label-semantics decision |
+| Visual QA | Notebook 05 executed; sampled output reviewed 2026-12-06 |
 | Model training authorization | Not granted by this data-readiness record |
 
 No detector training or model evaluation has been completed.

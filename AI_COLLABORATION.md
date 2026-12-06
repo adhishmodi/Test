@@ -5,32 +5,38 @@
 **Default branch:** main  
 **Project owner:** Adhish  
 **Technical lead:** ChatGPT  
+**Independent reviewer:** Z.ai  
 **Frontend specialist:** Google AI Studio (Gemini)
 
 ## 1. Purpose
 
-This document defines how the project owner, ChatGPT and Google AI Studio collaborate. Its goals are to prevent conflicting edits, reduce duplicated work, preserve project decisions and deliver verified changes.
+This document defines how the project owner, ChatGPT, Z.ai and Google AI Studio collaborate. Z.ai is used side-by-side with ChatGPT primarily for independent review, cross-checking notebook outputs and identifying defects or overlooked assumptions. The dedicated [Z.ai + ChatGPT workflow](ZAI_COLLABORATION.md) defines that review process. The goals are to prevent conflicting edits, reduce duplicated work, preserve project decisions and deliver verified changes.
 
 GitHub is the source of truth for code, project documentation and accepted decisions.
 
 ## 2. Roles and ownership
 
-| Area | ChatGPT | Google AI Studio |
-|---|---|---|
-| Requirements and SRS | Lead | Consult |
-| Research and architecture | Lead | Consult |
-| UI/UX design | Coordinate/review | Lead frontend design |
-| Frontend implementation | Integrate/review | Lead assigned tasks |
-| Backend and APIs | Lead | No changes |
-| Database and migrations | Lead | No changes |
-| ML, dataset and training | Lead | No changes |
-| Frontend/backend integration | Lead | Support within assigned UI scope |
-| Testing and QA | Coordinate all testing | Execute assigned frontend checks |
-| Security review | Lead | Follow frontend security rules |
-| CI/CD and deployment | Lead | No changes unless separately assigned |
-| Documentation | Coordinate | Document assigned frontend work |
+| Area | ChatGPT | Z.ai | Google AI Studio |
+|---|---|---|---|
+| Requirements and architecture | Lead | Independent review | Consult |
+| Dataset, notebooks and ML | Lead | Independent audit/review | No changes unless assigned |
+| Notebook output ZIPs and visual QA | Review and reconcile | Independent checksum, logic and visual review | No changes unless assigned |
+| Backend, APIs and database | Lead | Review on request | No changes |
+| UI/UX and frontend implementation | Coordinate/integrate | Review on request | Lead assigned UI tasks |
+| Testing and QA | Coordinate and verify | Independent second opinion | Execute assigned frontend checks |
+| Documentation and decisions | Maintain source of truth | Flag inconsistencies/propose corrections | Document assigned frontend work |
+| CI/CD and deployment | Lead | Review on request | No changes unless separately assigned |
 
 The project owner approves requirements, implementation batches, merges and deployments.
+
+## 3. Side-by-side review and hybrid development
+
+- ChatGPT owns the main technical plan, implementation coordination and repository documentation unless the project owner assigns otherwise.
+- Z.ai acts as an independent reviewer by default. It should inspect the same pinned GitHub commit/PR and the exact output ZIPs, then report evidence, mismatches, risks and proposed fixes. It must not assume ChatGPT's conclusions are correct.
+- ChatGPT must independently assess Z.ai's findings against source code, docs and available artifacts; Z.ai's report is evidence to investigate, not an automatic instruction.
+- The project owner shares the same task brief, GitHub links, commit SHA and relevant ZIPs with both agents so their reviews use the same baseline.
+- For a review task, both agents should report independently before their findings are reconciled.
+- Use [ZAI_COLLABORATION.md](ZAI_COLLABORATION.md) for the detailed handoff prompt, report format and conflict-resolution workflow.
 
 ## 3. Hybrid development
 

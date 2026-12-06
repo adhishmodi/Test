@@ -4,11 +4,11 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5.3 — Annotation preprocessing |
-| Status | Batches 1–4 executed/reviewed; Notebook 04 executed but batch 5 is blocked pending official split-semantics review; Notebook 05 created for split-independent batch 6, execution/review pending |
+| Status | Batches 1–4 executed/reviewed; Notebook 04 metadata gate executed/reviewed but batch 5 split manifests remain blocked pending official split-semantics and image-membership resolution; Notebook 05 batch 6 executed and sampled QA reviewed 2026-12-06 |
 | Active dataset | MIO-TCD Localization |
 | Execution | Google Colab |
 | Source host | Kaggle |
-| Last updated | 2026-12-05 |
+| Last updated | 2026-12-06 |
 
 ## 1. Objective and scope
 
@@ -113,7 +113,7 @@ These results apply to the supplied Kaggle dataset snapshot. Keep full derived l
 | 02 | Source inventory and full annotation audit | Full image resolution, decoding, dimensions, bounds, duplicate and invalid-row audit | Executed; output reviewed 2026-12-05 |
 | 03 | Class mapping and annotation conversion | Load canonical mapping, re-audit prerequisites, convert valid mapped boxes and export row-accounting diagnostics | Corrected; final guard assertions executed and latest output reviewed 2026-12-05 |
 | 04 | Metadata review and deterministic split manifests | Inspect README/CSV metadata and official split references before internal splitting | Executed; output reviewed 2026-12-05; blocked pending official split-semantics review; corrected blocker text in this PR |
-| 05 | Visual QA and export | Compare source XYXY boxes with normalized XYWH round-trip overlays on a deterministic class-balanced sample | Created; split-independent; execution/output review pending |
+| 05 | Visual QA and export | Compare source XYXY boxes with normalized XYWH round-trip overlays on a deterministic class-balanced sample | Executed; split-independent; sampled output and visual QA reviewed 2026-12-06 |
 
 The detector environment smoke test and baseline training are separate later steps in TRAINING_PLAN.md.
 
@@ -176,7 +176,7 @@ Notebook 04 is implemented at notebooks/colab/04_mio_tcd_split_manifests.ipynb.
 - Report image/object counts by split and target class.
 - Record source, mapping, policy and manifest checksums.
 
-**Acceptance:** metadata review is captured; official train/test semantics and image membership are understood; any internal manifests preserve the official test pool and are deterministic/mutually exclusive; leakage limitations are explicit. The 2026-12-05 output ZIP shows no grouping columns/references but does show README split references, so no manifests were generated. Notebook 04's summary reason is corrected in this PR and must be rerun after merge.
+**Acceptance:** metadata review is captured; official train/test semantics and image membership are understood; any internal manifests are created only from an approved labelled pool and are deterministic/mutually exclusive; leakage limitations are explicit. The 2026-12-05 output ZIP, independently rechecked by Z.ai on 2026-12-06, shows no grouping columns/references but does show README split/submission references, so no manifests were generated. The reviewed package identifies `gt_train.csv` as labels for the 110,000-image training pool (351,549 rows) and reports no public ground truth for the 27,743-image test pool. The companion `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates, not labels. Notebook 04's blocker wording is corrected in this PR; rerun after merge. No internal split strategy is approved yet.
 
 ### Batch 6 — Visual QA and export
 
@@ -190,7 +190,7 @@ Notebook 05 is created at `notebooks/colab/05_mio_tcd_visual_qa.ipynb`.
 - Export a contact sheet, per-image comparison PNGs, sample CSV, QA JSON and artifact checksums.
 - This batch is split-independent and does not consume or create train/validation/holdout manifests.
 
-**Acceptance:** all selected images decode; target-class coverage is reported; no unexplained geometry shifts or class mismatches appear; round-trip error is within tolerance; owner reviews the visuals. This is sampled QA, not complete manual review of the corpus.
+**Acceptance:** all selected images decode; target-class coverage is reported; no unexplained geometry shifts or class mismatches appear; round-trip error is within tolerance; owner reviews the visuals. Z.ai reviewed the owner-provided Notebook 05 output ZIP on 2026-12-06: 12 images, 33 target objects, all four classes, maximum round-trip error approximately 1.1e-13 pixels, with the inspected visual evidence aligned. Batch 6 sampled QA is reviewed; it is not complete manual review of the corpus.
 
 ## 6. Expected artifacts
 
