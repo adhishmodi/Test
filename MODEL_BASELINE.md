@@ -68,7 +68,7 @@ Earlier versions of this document selected YOLOX-S for BDD100K and described BDD
 
 ## 6. Notebook 06 implementation snapshot — 2026-12-06
 
-The implementation is prepared in PR #23 at `notebooks/colab/06_yolox_detector_smoke_test.ipynb`; it has **not** been executed in Colab, so runtime compatibility and the synthetic forward test remain unverified until the owner runs it.
+PR #23 containing `notebooks/colab/06_yolox_detector_smoke_test.ipynb` was merged, but Z.ai's independent audit found a deterministic `NameError` before model initialization. Corrective PR #24 is pending review. The notebook has **not** been executed in Colab; do not run it until the correction is merged.
 
 - YOLOX source is pinned to commit `e1052df71842031413f6030723c3607b839c80ce` (release `0.1.1rc0`); the notebook records hashes of key upstream source files.
 - The original YOLOX-S COCO experiment is 80-class. The project four-class mapping is verified from the canonical config, but the detector head is not silently changed.
