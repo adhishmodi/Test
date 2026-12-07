@@ -1,6 +1,6 @@
 # Notebook 06 — Detector Environment and YOLOX-S Smoke Test Plan
 
-> **Status: APPROVED PLAN — implementation prepared in PR #23; Colab execution not yet performed**  
+> **Status: APPROVED PLAN — PR #23 merged; corrective PR #24 pending review after Z.ai audit; Colab execution not yet performed**  
 > **Project:** Intelligent Traffic Monitoring System (ML Project 2)  
 > **Repository:** https://github.com/adhishmodi/Test  
 > **Plan baseline:** `main` at `c0771e0f1bd140fd53975b7460ce3ad0671bf558` (2026-12-06)  
@@ -338,24 +338,20 @@ The approved plan document itself should be committed through a separate documen
 
 ## 14. Approval and next action
 
-**Plan status: APPROVED by project owner on 2026-12-06.**
-
-This approval authorizes documentation publication of this plan. It does not authorize Notebook 06 implementation, checkpoint download, Colab execution, labelled-data access, training, split creation, PR merge or deployment.
+**Plan status: APPROVED by project owner on 2026-12-06.** The owner subsequently approved Notebook 06 implementation; PR #23 was merged. That approval did not authorize checkpoint download, Colab execution by agents, labelled-data access, training, split creation or deployment. The owner remains responsible for Colab execution and PR merges.
 
 Next sequence:
-1. Publish this plan in GitHub documentation through a documentation-only branch/PR.
-2. Owner reviews and merges that documentation PR.
-3. Prepare the separate Notebook 06 implementation PR, following this plan and the hard data/license gates.
-4. Owner reviews and merges implementation PR.
-5. Owner runs Notebook 06 in Colab and shares the review ZIP.
-6. Z.ai independently audits; ChatGPT reconciles findings; owner accepts or requests corrections.
-7. Plan Notebook 07 only as a separate approval.
+1. Owner reviews and merges corrective PR #24.
+2. Owner runs Notebook 06 in Colab and shares the private review ZIP.
+3. Z.ai independently audits the exact merged notebook commit and ZIP; ChatGPT reconciles findings.
+4. Resolve any further findings before accepting Notebook 06.
+5. Plan Notebook 07 only as a separate approval.
 
 ---
 *Last updated: 2026-12-06.*
 
 
-## 12. Implementation snapshot — PR #23 (2026-12-06)
+## 12. Implementation snapshot — PR #23 (2026-12-06; subsequently audited)
 
 The first Notebook 06 implementation is published for review at `notebooks/colab/06_yolox_detector_smoke_test.ipynb`. This is a notebook/documentation implementation only; it has not been executed in Colab. Do not interpret any expected PASS assertions as executed evidence.
 
@@ -373,12 +369,12 @@ The first Notebook 06 implementation is published for review at `notebooks/colab
 1. **Torch/torchvision compatibility:** the notebook preserves Colab's installed pair and records exact versions. It does not force the provisional Python 3.10 / PyTorch 2.1.2 candidate from the planning stage, because the live Colab runtime must be measured first. Helper packages are pinned; the actual runtime's synthetic test is the compatibility evidence.
 2. **Checkpoint:** the official YOLOX model zoo's standard YOLOX-S entry links to the YOLOX release 0.1.1rc0 asset `yolox_s.pth` (72,089,125 bytes). The GitHub release metadata has no asset digest, and the reviewed model-zoo/release material does not clearly state a separate pretrained-weight license or redistribution grant. The checkpoint remains BLOCKED; no download, load, checksum or inference is attempted. The YOLOX source-code Apache-2.0 license is not assumed to cover pretrained weights. The separate storage 0.0.1 asset is legacy; release notes warn old weights are incompatible with updated normalization unless legacy mode is enabled, so it is not selected for this source revision.
 3. **Class count:** the official YOLOX-S COCO experiment has 80 classes. The project mapping is read from the canonical config, but the model head is not changed to four classes in this smoke-test notebook.
-4. **Data membership:** an optional exact filename audit is included and OFF by default. If enabled, it downloads the full Kaggle dataset to temporary Colab storage (check disk space first), then compares unique annotation IDs with file stems under the uniquely identified train directory. It reads no image bytes and creates no split manifests.
+4. **Data membership:** an optional exact filename audit is included and OFF by default. If enabled, it downloads the full Kaggle dataset to temporary Colab storage; the owner must confirm sufficient free Colab storage before enabling this optional download. It then compares unique annotation IDs with file stems under the uniquely identified train directory. It reads no image bytes and creates no split manifests.
 5. **Real-data Part C:** the real labelled mini-batch, loss and backward path remains BLOCKED and is deferred. The exact membership gate is unresolved, and the MIO-TCD-to-YOLOX preprocessing/target conversion path requires a separately reviewed implementation. Even a membership PASS does not itself authorize Part C; owner review and explicit authorization remain required.
 
 ### Execution status
 
-- Notebook source: implemented in PR #23; awaiting owner review/merge.
+- Notebook source: PR #23 merged; corrective PR #24 pending review after Z.ai audit.
 - Colab runtime inspection: NOT RUN.
 - YOLOX-S architecture initialization: NOT RUN.
 - Synthetic forward test: NOT RUN.
@@ -387,9 +383,15 @@ The first Notebook 06 implementation is published for review at `notebooks/colab
 - Real labelled batch / loss / backward: BLOCKED; no images loaded.
 - Training / split generation / deployment: NOT performed or authorized.
 
+### Z.ai audit findings and corrective actions
+
+Z.ai independently audited merged commit `b1522c8ec750a4e18c018226b2fc1461daa7124e` and returned **FAIL** because the primary runtime cell referenced `actions` without initializing it. It also identified a stale disk-space assertion in documentation, a floating model-zoo URL, incomplete notebook-source commit provenance and an overall status outside the plan vocabulary. Corrective PR #24 addresses these items: initializes and records package installation actions, removes the unsupported claim that the notebook checks disk space, pins the model-zoo evidence URL to the YOLOX source commit, resolves the last commit changing the notebook from full project Git history, and uses the plan's PASS/FAIL/BLOCKED status vocabulary.
+
+PR #23 is merged, but Notebook 06 remains **not executed**. Do not run it until PR #24 is merged. No Colab runtime behavior or synthetic-forward result has yet been verified.
+
 ### Agent handoff
 
 - **ChatGPT:** coordinate implementation, verify the notebook and update docs after review.
 - **Z.ai:** independently audit the exact PR commit and notebook source for dependency/source provenance, tensor assertions, hidden data access, secrets, weight/license assumptions, ZIP safety and unsupported claims. After the owner runs Colab, independently review the generated ZIP and checksum.
 - **Google AI Studio:** no frontend task in Notebook 06.
-- **Owner:** review/merge PR #23, execute the notebook in Colab, retain the private ZIP and explicitly decide whether to authorize any follow-up real-data test.
+- **Owner:** review/merge corrective PR #24, then execute the notebook in Colab, retain the private ZIP and explicitly decide whether to authorize any follow-up real-data test.
