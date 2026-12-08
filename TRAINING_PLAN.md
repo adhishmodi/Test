@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Notebooks 01–05 executed/reviewed; Notebook 06 PR #23 merged but Z.ai found a run-blocking defect; corrective PR #24 pending review; Colab not executed; exact labelled-image membership and official split semantics remain unresolved |
+| Status | Notebooks 01–06 executed/reviewed; Notebook 06 completed and closed PASS on 2026-12-08. Exact 110,000-ID membership audit passed. Checkpoint weight license remains unresolved; no training or split manifests created |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
@@ -22,7 +22,7 @@
 7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; latest output with final guard assertions reviewed 2026-12-05.**
 8. Execute Notebook 04's source metadata review. **Executed; output ZIP reviewed 2026-12-05 and independently rechecked by Z.ai on 2026-12-06.** No grouping-column candidates or README grouping mentions were found; README references to the predefined train/test pools and submission files triggered the safe block. The reviewed files indicate that `gt_train.csv` supplies labels for the 110,000-image training pool (351,549 annotation rows), while the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates, not labels. No manifests were generated. The exact mapping of all 110,000 labelled IDs to files in the expected training directory remains to be formally verified.
 9. Execute Notebook 05 visual QA independently on the labelled `gt_train.csv` pool. **Executed; output ZIP and visual evidence independently reviewed by Z.ai on 2026-12-06.** The reviewed report contains 12 sampled images, 33 target objects across all four target classes, and a maximum XYXY↔XYWH round-trip reconstruction error of approximately 1.1e-13 pixels. The sample QA passed; it is not a full manual review of every image.
-10. PR #23 was merged, then independently audited by Z.ai. Its run-blocking undefined `actions` variable and three additional findings are being corrected in PR #24. **Do not execute Notebook 06 until PR #24 is reviewed and merged.** Colab has not been run. The official checkpoint is not downloaded because separate weight-license terms remain unclear. The optional exact filename-membership audit is off by default and downloads the dataset to temporary Colab storage if enabled; real labelled-batch testing remains blocked until membership is proven, reviewed and separately authorized. No training is allowed in Notebook 06.
+10. **Notebook 06 completed 2026-12-08.** PRs #23, #24 and #25 are merged. Fresh Colab run passed runtime/dependencies/source provenance/YOLOX-S architecture/synthetic forward. Exact membership audit passed: 110,000 unique labelled IDs matched 110,000 expected training files, with zero missing/unexpected/duplicate/case-collision stems. Z.ai independently reviewed the ZIP and all 18 checksum entries passed. Checkpoint download/load remains BLOCKED pending separate weight-license clarification. No real batch, training, parameter updates or split-manifest generation occurred.
 11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch and successful data/model/license gates.
 
 Colab runtimes are temporary. After a reset, download the dataset again. GPU availability and session limits vary; dataset validation and preprocessing do not inherently require a GPU.
@@ -36,7 +36,7 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; final guard additions executed and latest output reviewed 2026-12-05 |
 | [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata and official split references before any internal split | Executed; output reviewed 2026-12-05 and independently rechecked 2026-12-06; no manifests; exact split semantics and image membership unresolved |
 | [05 — Visual QA and export](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/05_mio_tcd_visual_qa.ipynb) | Compare source XYXY boxes with normalized XYWH round-trip overlays on deterministic class-balanced samples | Executed; output and visual evidence reviewed 2026-12-06; split-independent; sampled QA passed |
-| [06 — Detector environment and YOLOX-S smoke test](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/06_yolox_detector_smoke_test.ipynb) | Runtime inventory, pinned YOLOX source/helpers, architecture initialization, synthetic forward checks, checkpoint/license gate and optional metadata-only membership audit | PR #23 merged; corrective PR #24 pending review after Z.ai found a run blocker; do not execute yet; checkpoint and real batch blocked |
+| [06 — Detector environment and YOLOX-S smoke test](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/06_yolox_detector_smoke_test.ipynb) | Runtime, source, architecture, synthetic inference, checkpoint gate and exact membership audit | **COMPLETED / CLOSED — PASS (2026-12-08).** Checkpoint weights remain blocked; no real batch/training. |
 | 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Not authorized; separate approval required |
 
 Detailed Notebook 06 design, dependency candidates, checkpoint/license gate, cell structure, artifacts and Z.ai handoff are in [docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md](docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md).
@@ -125,3 +125,17 @@ These results apply to the supplied dataset snapshot. Keep full derived labels a
 ## 9. Current status and next action
 
 **Next action:** review and merge corrective PR #24, then run Notebook 06 in Colab and share its private review ZIP with Z.ai and ChatGPT. Before any real labelled-batch test, produce and obtain owner approval for the exact 110,000-ID-to-training-files membership report. Do not begin detector training or create internal manifests until the split policy is explicitly approved.
+
+
+## Notebook 06 final disposition — 2026-12-08
+
+Notebook 06 is closed. Its successful scope is environment/dependency verification, pinned YOLOX source provenance, architecture initialization, synthetic inference and exact labelled-image filename membership. The checkpoint and real-data batch gates remain blocked/not run, respectively; this does not invalidate the completed smoke-test scope. The 27,743-image official test pool remains untouched. No split manifests have been generated. Notebook 07 planning may proceed, but training implementation/execution requires separate owner approval and a checkpoint strategy that respects the unresolved weight-license gate.
+
+### Selected internal split policy for Notebook 07 planning
+
+- Train / validation / internal test: 80% / 10% / 10% (88,000 / 11,000 / 11,000 images, based on the 110,000-image labelled pool).
+- Split at image level using deterministic multi-label stratification by presence of car, motorcycle, bus and truck; preserve negative images.
+- Seed: 42.
+- Keep the separate 27,743-image official test pool untouched; it has no public ground truth in the inspected package.
+- If camera/sequence/temporal grouping metadata is discovered before manifest generation, prefer group-aware splitting to reduce leakage risk.
+- This is an internal project policy, not an official MIO-TCD benchmark split. Do not generate manifests until the implementation is separately approved. Reconcile `configs/data/mio_tcd_split_policy.json` with this selected policy as part of that approved implementation; the existing config must not silently override this decision.
