@@ -7,8 +7,8 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Notebooks 01–05 executed/reviewed; Notebook 04 manifest generation remains blocked pending official split-semantics and image-membership resolution |
-| Last reviewed | 2026-12-06 |
+| Status | Notebooks 01–06 executed/reviewed; exact labelled-image membership audit passed 2026-12-08; internal split manifests not generated |
+| Last reviewed | 2026-12-08 |
 
 ## 1. Dataset selection and source validation evidence
 
@@ -159,3 +159,27 @@ This project record is not legal advice.
 | Model training authorization | Not granted by this data-readiness record |
 
 No detector training or model evaluation has been completed.
+
+
+## 10. Notebook 06 membership result and final status — 2026-12-08
+
+The exact labelled-image membership audit was completed in Notebook 06 and independently reviewed by Z.ai. It compared the 110,000 unique IDs in the labelled annotation pool against 110,000 files in the expected training image directory:
+
+| Check | Result |
+|---|---:|
+| Unique labelled IDs | 110,000 |
+| Expected training image files | 110,000 |
+| Missing IDs | 0 |
+| Unexpected file stems | 0 |
+| Duplicate stems | 0 |
+| Case-insensitive collisions | 0 |
+| Exact set equality | PASS |
+| Image bytes read by membership audit | 0 |
+
+This verifies filename membership only. It does not verify image decoding, group/sequence leakage, near-duplicate leakage or split quality. No split manifests were created.
+
+Notebook 06 is **COMPLETED / CLOSED (PASS)**. Its environment, dependency, source provenance, architecture and synthetic forward stages passed in the fresh 2026-12-08 Colab run. The YOLOX-S checkpoint remains blocked pending separate weight-license clarification; no checkpoint was downloaded. No real-data batch or training was performed.
+
+### Selected internal split policy for future manifest implementation
+
+The selected planning policy is 80% train (88,000), 10% validation (11,000) and 10% internal test (11,000), split by image using deterministic multi-label stratification based on presence of car, motorcycle, bus and truck; retain negative images; seed 42. Keep the separate 27,743-image official test pool untouched. If camera/sequence/temporal grouping metadata is found before manifest generation, prefer group-aware splitting. This is an internal project split, not an official benchmark split. Manifest generation remains a separately approved task. The existing `configs/data/mio_tcd_split_policy.json` currently describes a different hash-based assignment; reconcile that configuration only within the approved manifest-implementation work, not in this documentation-only update.
