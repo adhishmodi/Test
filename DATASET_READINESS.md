@@ -7,8 +7,8 @@
 | Kaggle source | [jimenavargasvega/mio-tcd-localization-para-entrenar](https://www.kaggle.com/datasets/jimenavargasvega/mio-tcd-localization-para-entrenar) |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
-| Status | Notebooks 01–05 executed/reviewed; Notebook 04 manifest generation remains blocked pending official split-semantics and image-membership resolution |
-| Last reviewed | 2026-12-06 |
+| Status | Notebooks 01–06 executed/reviewed; exact labelled-image membership audit passed 2026-12-08; internal split manifests not generated |
+| Last reviewed | 2026-12-08 |
 
 ## 1. Dataset selection and source validation evidence
 
@@ -108,14 +108,9 @@ The first Notebook 03 output ZIP was superseded. The corrected Notebook 03 now l
 
 ## 5. Split and leakage policy
 
-The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
-- Internal split ratios: 80% train, 10% validation, 10% holdout.
-- Deterministic image-level hash assignment.
-- Seed: mio-tcd-p5-3-v1.
-- This is not an official benchmark split.
-- No camera/sequence grouping metadata has yet been established.
+The earlier `configs/data/mio_tcd_split_policy.json` (version 1.0.0) records a deterministic image-level hash assignment with seed `mio-tcd-p5-3-v1`; it is now historical and does not reflect the owner's selected policy for the next manifest implementation. The selected policy is 80% train, 10% validation and 10% internal test, using deterministic image-level multi-label stratification by presence of the four target classes, preserving negative images, with seed 42. If camera/sequence/temporal grouping information is discovered before manifest generation, prefer group-aware splitting. This is not an official benchmark split. The configuration file will be reconciled only during the separately approved manifest implementation.
 
-Notebook 04's output ZIP was reviewed on 2026-12-05 and independently rechecked by Z.ai on 2026-12-06. The report inspected `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`, including hashes, headers, row counts and sample rows. It found no grouping-column candidates and no explicit README camera/sequence/grouping mentions. The README references predefined train/test pools and submission files, so the metadata gate correctly generated no manifests. The reviewed package evidence indicates that `gt_train.csv` contains ground-truth annotations for the 110,000-image labelled training pool (351,549 annotation rows); the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates with confidence/class fields, not ground-truth labels. The Notebook 04 blocker message in the current main branch inaccurately attributes the stop to grouping metadata; this PR changes it to report the actual trigger(s), including README split/submission references. Rerun Notebook 04 after this PR is merged. Do not use the result templates as labels or create internal splits until official pool membership and image-file relationships are understood.
+Notebook 04's output ZIP was reviewed on 2026-12-05 and independently rechecked by Z.ai on 2026-12-06. The report inspected `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`, including hashes, headers, row counts and sample rows. It found no grouping-column candidates and no explicit README camera/sequence/grouping mentions. The README references predefined train/test pools and submission files, so the metadata gate correctly generated no manifests. The reviewed package evidence indicates that `gt_train.csv` contains ground-truth annotations for the 110,000-image labelled training pool (351,549 annotation rows); the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates with confidence/class fields, not ground-truth labels. Notebook 04 correctly generated no manifests because the package's predefined train/test pools and submission-template semantics required review. The exact membership relationship for all 110,000 labelled IDs was subsequently verified in Notebook 06 on 2026-12-08. Do not use the result templates as labels. The owner has selected an internal 80/10/10 multi-label stratified policy for future manifests; manifest generation and reconciliation of the existing policy JSON remain separately approved implementation tasks.
 
 ## 6. Notebook 05 — visual QA and export
 
@@ -159,3 +154,27 @@ This project record is not legal advice.
 | Model training authorization | Not granted by this data-readiness record |
 
 No detector training or model evaluation has been completed.
+
+
+## 10. Notebook 06 membership result and final status — 2026-12-08
+
+The exact labelled-image membership audit was completed in Notebook 06 and independently reviewed by Z.ai. It compared the 110,000 unique IDs in the labelled annotation pool against 110,000 files in the expected training image directory:
+
+| Check | Result |
+|---|---:|
+| Unique labelled IDs | 110,000 |
+| Expected training image files | 110,000 |
+| Missing IDs | 0 |
+| Unexpected file stems | 0 |
+| Duplicate stems | 0 |
+| Case-insensitive collisions | 0 |
+| Exact set equality | PASS |
+| Image bytes read by membership audit | 0 |
+
+This verifies filename membership only. It does not verify image decoding, group/sequence leakage, near-duplicate leakage or split quality. No split manifests were created.
+
+Notebook 06 is **COMPLETED / CLOSED (PASS)**. Its environment, dependency, source provenance, architecture and synthetic forward stages passed in the fresh 2026-12-08 Colab run. The YOLOX-S checkpoint remains blocked pending separate weight-license clarification; no checkpoint was downloaded. No real-data batch or training was performed.
+
+### Selected internal split policy for future manifest implementation
+
+The selected planning policy is 80% train (88,000), 10% validation (11,000) and 10% internal test (11,000), split by image using deterministic multi-label stratification based on presence of car, motorcycle, bus and truck; retain negative images; seed 42. Keep the separate 27,743-image official test pool untouched. If camera/sequence/temporal grouping metadata is found before manifest generation, prefer group-aware splitting. This is an internal project split, not an official benchmark split. Manifest generation remains a separately approved task. The existing `configs/data/mio_tcd_split_policy.json` currently describes a different hash-based assignment; reconcile that configuration only within the approved manifest-implementation work, not in this documentation-only update.

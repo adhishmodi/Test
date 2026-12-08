@@ -4,11 +4,11 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5.3 — Annotation preprocessing |
-| Status | Batches 1–4 executed/reviewed; Notebook 04 metadata gate executed/reviewed but batch 5 split manifests remain blocked pending official split-semantics and image-membership resolution; Notebook 05 batch 6 executed and sampled QA reviewed 2026-12-06 |
+| Status | Batches 1–4 executed/reviewed; Notebook 04 metadata review completed; Notebook 05 sampled visual QA passed; Notebook 06 exact labelled-image membership audit passed 2026-12-08; split manifests not generated |
 | Active dataset | MIO-TCD Localization |
 | Execution | Google Colab |
 | Source host | Kaggle |
-| Last updated | 2026-12-06 |
+| Last updated | 2026-12-08 |
 
 ## 1. Objective and scope
 
@@ -74,14 +74,7 @@ Every source class must be present in the configuration. Unknown labels are fata
 
 ### 3.4 Split policy
 
-The canonical policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
-- 80% train, 10% validation, 10% internal holdout.
-- Deterministic image-level hash assignment.
-- Seed mio-tcd-p5-3-v1.
-- Not an official benchmark split.
-- Camera/sequence grouping has not yet been established.
-
-Before manifest generation, inspect all source metadata. If camera/sequence/temporal grouping exists, replace image-level assignment with group-aware assignment. Otherwise retain and disclose the leakage limitation.
+The existing `configs/data/mio_tcd_split_policy.json` (version 1.0.0) contains an earlier deterministic hash-assignment policy and seed `mio-tcd-p5-3-v1`; it is not yet reconciled with the owner's selected policy below. For future manifest implementation, use 80% train, 10% validation and 10% internal test (88,000/11,000/11,000), deterministic image-level multi-label stratification based on presence of car, motorcycle, bus and truck, preserve negative images, and use seed 42. This is an internal split, not an official benchmark split. Reinspect metadata before generating manifests; if camera/sequence/temporal grouping is discovered, prefer group-aware assignment. Reconcile the config only in the separately approved manifest implementation; no manifests are authorized by this document update.
 
 ## 4. Notebook and implementation sequence
 
@@ -244,3 +237,10 @@ P5.3 is complete only when:
 - Documentation and implementation PR pass review.
 
 No detector training is authorized by this plan.
+
+
+## Notebook 06 closure and split decision handoff — 2026-12-08
+
+Notebook 06 is completed and closed PASS. Its exact membership audit matched all 110,000 unique labelled IDs to 110,000 files in the expected training image directory (zero missing, unexpected, duplicate or case-fold-collision stems). The audit read zero image bytes. This proves filename membership, not group-aware separation or absence of visual near-duplicates.
+
+For subsequent manifest implementation, the selected internal policy is 80/10/10 (88,000/11,000/11,000), deterministic image-level multi-label stratification based on presence of the four target classes, preserving negative images, with seed 42. If camera/sequence/temporal grouping metadata is discovered, prefer group-aware splitting. The separate 27,743-image official test pool remains untouched. No manifests have been generated. The existing split-policy JSON is still hash-based and must be reconciled during the separately approved manifest implementation; this documentation update does not change configuration or generate data artifacts.
