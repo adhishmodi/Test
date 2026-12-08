@@ -6,7 +6,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Candidate research; MIO-TCD compatibility and license gates pending |
+| Status | YOLOX-S candidate technically smoke-tested on Colab; no training/evaluation; pretrained checkpoint weight license unresolved |
 | Active dataset | MIO-TCD Localization |
 | Execution environment | Google Colab |
 
@@ -77,3 +77,12 @@ PR #23 containing `notebooks/colab/06_yolox_detector_smoke_test.ipynb` was merge
 - The optional labelled filename-membership audit is disabled by default. Real labelled batch, loss/backward and training remain blocked; no images are read by the default path.
 
 This implementation does not approve training, create splits, or establish model accuracy/performance. Notebook 07 remains a separate approval.
+
+
+## 7. Notebook 06 final verification — 2026-12-08
+
+Notebook 06 is **COMPLETED / CLOSED (PASS)** for its defined smoke-test scope. The fresh Colab run passed runtime/dependency checks, pinned YOLOX source provenance, YOLOX-S architecture initialization and synthetic forward validation. The model initialized as the original 80-class COCO experiment (8,968,255 parameters); the project mapping remains the canonical four-class mapping and the head was not adapted in Notebook 06. Synthetic input shape was 1×3×640×640 and output shape was (1, 8400, 85), with all shape/finite/repeatability assertions passing.
+
+The membership audit independently verified exact filename-set equality for 110,000 labelled IDs and 110,000 expected training files. It did not read image bytes or create split manifests.
+
+**Checkpoint gate remains BLOCKED.** The official YOLOX-S `yolox_s.pth` asset was not downloaded or loaded because its separate pretrained-weight license/redistribution terms remain unclear. The Apache-2.0 source-code license is not treated as a checkpoint license. Notebook 07 planning must include a compliant alternative if this remains unresolved (for example, a separately verified licensed checkpoint or a training-from-scratch feasibility assessment). No MIO-TCD training, detector accuracy benchmark or evaluation has been performed.
