@@ -395,3 +395,51 @@ PR #23 is merged, but Notebook 06 remains **not executed**. Do not run it until 
 - **Z.ai:** independently audit the exact PR commit and notebook source for dependency/source provenance, tensor assertions, hidden data access, secrets, weight/license assumptions, ZIP safety and unsupported claims. After the owner runs Colab, independently review the generated ZIP and checksum.
 - **Google AI Studio:** no frontend task in Notebook 06.
 - **Owner:** review/merge corrective PR #24, then execute the notebook in Colab, retain the private ZIP and explicitly decide whether to authorize any follow-up real-data test.
+
+
+---
+
+## 15. Final execution and closure record — 2026-12-08
+
+**Final status: COMPLETED / CLOSED — PASS.** This section supersedes earlier implementation snapshots and pending/not-run status statements above; those sections are retained as chronological history of the plan and audit process.
+
+### Merged implementation
+
+- PR #23 — initial Notebook 06 implementation: merged.
+- PR #24 — audit corrections: merged.
+- PR #25 — PEP 440 version comparison correction: merged.
+- The successful run used notebook source commit `2afac2a56648c8d7eae1f3f674e92218f363ae73` and project commit `d461acf9` as recorded in the owner-supplied execution report.
+
+### Final Colab execution
+
+Run ID: `20261207T122238Z` (owner-supplied review ZIP `notebook06_review_20261207T122238Z.zip`; Z.ai review verdict PASS). Runtime/dependencies/source/architecture/synthetic-forward stages all passed. YOLOX-S initialized on a Tesla T4 with 8,968,255 parameters; synthetic input `(1, 3, 640, 640)` produced `(1, 8400, 85)`, and all six structural/numerical/repeatability assertions passed. This verifies the smoke-test scope only; it does not establish detector accuracy or MIO-TCD readiness.
+
+### Final membership audit
+
+The subsequent owner-supplied run `notebook06_review_20261208T160454Z.zip` passed the exact filename membership gate:
+
+- 110,000 unique labelled IDs and 110,000 expected training files.
+- Zero missing IDs, unexpected stems, duplicate stems or case-insensitive collisions.
+- Exact set equality: PASS.
+- Image bytes read: 0.
+- No split manifests created.
+
+The membership audit verifies filename membership only; it does not verify image content, decode all images, or establish group/sequence/near-duplicate leakage safety.
+
+### Gates intentionally left closed
+
+- **Checkpoint:** BLOCKED. The official YOLOX-S pretrained weight's separate license/redistribution terms remain unclear. It was not downloaded, loaded or used. The source-code Apache-2.0 license is not treated as a weight license.
+- **Real labelled batch:** BLOCKED / NOT RUN. No labelled images were loaded for detector inference/loss/backward.
+- **Training:** NOT PERFORMED. Zero optimizer steps and zero parameter updates.
+- **Split manifests:** NOT CREATED. Split-policy implementation remains a separate approved task.
+
+### Handoff to Notebook 07 planning
+
+The selected internal split policy for planning is 80% train (88,000), 10% validation (11,000), 10% internal test (11,000); deterministic image-level multi-label stratification based on presence of car, motorcycle, bus and truck; preserve negative images; seed 42. Keep the separate 27,743-image official test pool untouched. If camera/sequence/temporal grouping information is discovered before manifest generation, prefer group-aware splitting. This is an internal project split, not an official MIO-TCD benchmark split.
+
+**Configuration follow-up:** `configs/data/mio_tcd_split_policy.json` currently records the earlier hash-based policy. Reconcile it with the selected policy only in the separately approved split-manifest implementation; do not infer that the JSON was changed by this documentation-only closure.
+
+Notebook 06 is now closed. Checkpoint licensing and split implementation are Notebook 07 planning/prerequisite topics, not reasons to reopen Notebook 06.
+
+---
+*Closure record added: 2026-12-08.*
