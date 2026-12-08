@@ -74,14 +74,7 @@ Every source class must be present in the configuration. Unknown labels are fata
 
 ### 3.4 Split policy
 
-The canonical policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
-- 80% train, 10% validation, 10% internal holdout.
-- Deterministic image-level hash assignment.
-- Seed mio-tcd-p5-3-v1.
-- Not an official benchmark split.
-- Camera/sequence grouping has not yet been established.
-
-Before manifest generation, inspect all source metadata. If camera/sequence/temporal grouping exists, replace image-level assignment with group-aware assignment. Otherwise retain and disclose the leakage limitation.
+The existing `configs/data/mio_tcd_split_policy.json` (version 1.0.0) contains an earlier deterministic hash-assignment policy and seed `mio-tcd-p5-3-v1`; it is not yet reconciled with the owner's selected policy below. For future manifest implementation, use 80% train, 10% validation and 10% internal test (88,000/11,000/11,000), deterministic image-level multi-label stratification based on presence of car, motorcycle, bus and truck, preserve negative images, and use seed 42. This is an internal split, not an official benchmark split. Reinspect metadata before generating manifests; if camera/sequence/temporal grouping is discovered, prefer group-aware assignment. Reconcile the config only in the separately approved manifest implementation; no manifests are authorized by this document update.
 
 ## 4. Notebook and implementation sequence
 
