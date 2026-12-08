@@ -108,12 +108,7 @@ The first Notebook 03 output ZIP was superseded. The corrected Notebook 03 now l
 
 ## 5. Split and leakage policy
 
-The current policy is configs/data/mio_tcd_split_policy.json, version 1.0.0:
-- Internal split ratios: 80% train, 10% validation, 10% holdout.
-- Deterministic image-level hash assignment.
-- Seed: mio-tcd-p5-3-v1.
-- This is not an official benchmark split.
-- No camera/sequence grouping metadata has yet been established.
+The earlier `configs/data/mio_tcd_split_policy.json` (version 1.0.0) records a deterministic image-level hash assignment with seed `mio-tcd-p5-3-v1`; it is now historical and does not reflect the owner's selected policy for the next manifest implementation. The selected policy is 80% train, 10% validation and 10% internal test, using deterministic image-level multi-label stratification by presence of the four target classes, preserving negative images, with seed 42. If camera/sequence/temporal grouping information is discovered before manifest generation, prefer group-aware splitting. This is not an official benchmark split. The configuration file will be reconciled only during the separately approved manifest implementation.
 
 Notebook 04's output ZIP was reviewed on 2026-12-05 and independently rechecked by Z.ai on 2026-12-06. The report inspected `README.txt`, `gt_train.csv`, `your_result_train.csv` and `your_result_test.csv`, including hashes, headers, row counts and sample rows. It found no grouping-column candidates and no explicit README camera/sequence/grouping mentions. The README references predefined train/test pools and submission files, so the metadata gate correctly generated no manifests. The reviewed package evidence indicates that `gt_train.csv` contains ground-truth annotations for the 110,000-image labelled training pool (351,549 annotation rows); the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates with confidence/class fields, not ground-truth labels. The Notebook 04 blocker message in the current main branch inaccurately attributes the stop to grouping metadata; this PR changes it to report the actual trigger(s), including README split/submission references. Rerun Notebook 04 after this PR is merged. Do not use the result templates as labels or create internal splits until official pool membership and image-file relationships are understood.
 
