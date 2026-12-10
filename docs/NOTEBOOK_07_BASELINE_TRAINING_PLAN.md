@@ -3,7 +3,7 @@
 **Repository:** `adhishmodi/Test`  
 **Status:** Planning document only — implementation and execution are not approved by this document.  
 **Owner:** Adhish (final decision-maker and PR merger)  
-**Coordination:** ChatGPT (technical lead), Google AI Studio (Gemini; frontend/UI specialist), Z.ai (independent auditor)
+**Coordination:** ChatGPT (technical lead), Google AI Studio (frontend/UI specialist), Z.ai (independent auditor)
 
 ## 1. Purpose and boundaries
 
