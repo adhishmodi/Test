@@ -2,9 +2,9 @@
 
 This document turns the remaining work from the Notebook 07 plan into reviewable, separately gated PR briefs. It is a planning artifact, not authorization to implement or execute any task.
 
-**Existing PR allocation:** PR #27 is the Notebook 07 baseline training plan. The Notebook 06 reconciliation is PR #26. Therefore the four follow-up work packages below will receive actual GitHub PR numbers when created; the expected sequence is #28–#31, subject to checking repository history at creation time.
+**Existing PR allocation:** PR #27 is the Notebook 07 baseline training plan. The Notebook 06 reconciliation is PR #26. Therefore the four follow-up work packages below will receive actual GitHub PR numbers when created; with PR #28 used for this reconciliation, the expected sequence is #29–#32, subject to checking repository history at creation time.
 
-## PR A — Split policy and manifests (expected #28)
+## PR A — Split policy and manifests (expected #32)
 
 **Goal:** reconcile the canonical split configuration with the owner-selected 80/10/10 multi-label policy and produce deterministic, auditable manifests.
 
