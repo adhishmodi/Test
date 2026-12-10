@@ -2,9 +2,9 @@
 
 This document turns the remaining work from the Notebook 07 plan into reviewable, separately gated PR briefs. It is a planning artifact, not authorization to implement or execute any task.
 
-**Existing PR allocation:** PR #27 is the Notebook 07 baseline training plan. The Notebook 06 reconciliation is PR #26. Therefore the four follow-up work packages below will receive actual GitHub PR numbers when created; with PR #28 used for this reconciliation, the expected sequence is #29–#32, subject to checking repository history at creation time.
+**Existing PR allocation:** PR #27 is the Notebook 07 baseline training plan. The Notebook 06 reconciliation is PR #28. Therefore the four follow-up work packages below will receive actual GitHub PR numbers when created; with PR #28 used for this reconciliation, the expected sequence is #29–#32, subject to checking repository history at creation time.
 
-## PR A — Split policy and manifests (expected #32)
+## PR A — Split policy and manifests (expected #29)
 
 **Goal:** reconcile the canonical split configuration with the owner-selected 80/10/10 multi-label policy and produce deterministic, auditable manifests.
 
@@ -29,7 +29,7 @@ This document turns the remaining work from the Notebook 07 plan into reviewable
 
 **Blocked until:** owner explicitly approves split implementation and manifest generation. Do not start training as part of this PR.
 
-## PR B — Dataset adapter and ignored-annotation policy (expected #29)
+## PR B — Dataset adapter and ignored-annotation policy (expected #30)
 
 **Goal:** create a tested MIO-TCD-to-YOLOX data adapter for the four target classes.
 
@@ -51,7 +51,7 @@ This document turns the remaining work from the Notebook 07 plan into reviewable
 
 **Blocked until:** split policy/manifests are accepted and the ignored-annotation decision is approved.
 
-## PR C — Notebook 07 training and evaluation workflow (expected #30)
+## PR C — Notebook 07 training and evaluation workflow (expected #31)
 
 **Goal:** implement a reproducible, resumable Colab notebook for baseline training and evaluation.
 
@@ -73,7 +73,7 @@ This document turns the remaining work from the Notebook 07 plan into reviewable
 
 **Blocked until:** split/manifests and adapter PRs are merged; initialization strategy and training execution are explicitly approved. Notebook implementation approval does not automatically authorize checkpoint download or training.
 
-## PR D — Safe experiment artifact export and GitHub sync (expected #31)
+## PR D — Safe experiment artifact export and GitHub sync (expected #32)
 
 **Goal:** export only curated, reviewable experiment artifacts through a feature branch and pull request.
 
