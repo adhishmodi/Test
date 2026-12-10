@@ -5,7 +5,7 @@ import csv
 import hashlib
 import json
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Iterable, Mapping, Sequence
 
 SPLIT_NAMES = ("train", "validation", "internal_test")
@@ -57,10 +57,10 @@ def build_split_manifest(
     records: dict[str, dict] = {}
     for source in image_records:
         image_id = str(source.get("image_id", "")).strip()
-        image_path = str(source.get("image_path", "")).strip().replace("\\\\", "/")
+        image_path = str(source.get("image_path", "")).strip().replace(chr(92), "/")
         if not image_id or not image_path:
             raise ValueError("Every image record must contain image_id and image_path.")
-        if Path(image_path).is_absolute() or ".." in Path(image_path).parts:
+        if PurePosixPath(image_path).is_absolute() or ".." in PurePosixPath(image_path).parts or (len(image_path) > 1 and image_path[1] == ":"):
             raise ValueError(f"Image path must be dataset-relative: {image_path}")
         if image_id in records:
             raise ValueError(f"Duplicate image_id: {image_id}")
@@ -75,6 +75,10 @@ def build_split_manifest(
         item["target_object_count"] = sum(item[f"{name}_count"] for name in classes)
         item["has_target_objects"] = item["target_object_count"] > 0
         records[image_id] = item
+
+    paths = [record["image_path"] for record in records.values()]
+    if len(paths) != len(set(paths)):
+        raise ValueError("Duplicate image_path values are not allowed.")
 
     ordered = list(records.values())
     total = len(ordered)
