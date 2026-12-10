@@ -3,7 +3,7 @@
 **Repository:** `adhishmodi/Test`  
 **Status:** Planning document only — implementation and execution are not approved by this document.  
 **Owner:** Adhish (final decision-maker and PR merger)  
-**Coordination:** ChatGPT (plan/reconcile), Gemini (technical collaborator), Z.ai (independent auditor)
+**Coordination:** ChatGPT (technical lead), Google AI Studio (Gemini; frontend/UI specialist), Z.ai (independent auditor)
 
 ## 1. Purpose and boundaries
 
@@ -276,14 +276,14 @@ Notebook 07 is ready for review when:
 - Prepare scoped PRs only after owner approval.
 - Do not merge or start training.
 
-### Gemini — technical collaborator
-Review YOLOX-S adaptation, annotation adapter, ignored-region feasibility, T4 memory/throughput, AMP, checkpoint/resume, and evaluation implementation. Return concrete findings with file paths, code references, risks, and recommended tests. Do not edit files, download weights, generate manifests, or train unless separately assigned and approved.
+### Google AI Studio (Gemini) — frontend/UI specialist
+Own only explicitly assigned frontend/UI tasks, primarily under frontend/**. Implement UI work against approved API/data contracts and return the changed paths, screenshots or checks, and integration notes. Google AI Studio is not the project's ML technical reviewer and is not assigned to review YOLOX, dataset adapters, loss functions, training or evaluation. No frontend task is part of PR #30.
 
 ### Z.ai — independent auditor
 Independently audit split integrity, negative images, ignored boxes, checkpoint licensing/provenance, metric correctness, evaluation leakage, recovery, and artifact security. Return severity-ranked findings and exact evidence. Do not edit files, merge, download weights, generate manifests, or train unless separately assigned and approved.
 
 ### Review sequence
-1. Send this plan to Gemini and Z.ai for independent review.
+1. Send this plan to Z.ai for independent technical audit. Assign Google AI Studio only when a frontend/UI task is ready.
 2. Compare findings and resolve disagreements with repository evidence.
 3. Present a concise decision log to the owner.
 4. Obtain explicit approval for each implementation/execution stage.
