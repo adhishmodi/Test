@@ -49,7 +49,7 @@ This document turns the remaining work from the Notebook 07 plan into reviewable
 - Finite, shape-valid targets and deterministic loader smoke tests.
 - No absolute paths, credentials, raw media or full derived labels committed.
 
-**Prerequisite status (2026-12-10):** Notebook 04 split outputs were generated and reviewed; artifact hashes, 110,000 unique IDs and 88,000/11,000/11,000 counts passed. The ignored-source-class policy is implemented in PR #30 as negative objectness-loss masking and remains subject to CI, independent audit and owner review.
+**Prerequisite status (2026-12-10):** Notebook 04 split outputs were generated and reviewed; artifact hashes, 110,000 unique IDs and 88,000/11,000/11,000 counts passed. The ignored-source-class policy is implemented in PR #30 as negative objectness-loss masking. GitHub Actions passed on 2026-12-10; independent Z.ai audit and owner review remain pending.
 
 ## PR C — Notebook 07 training and evaluation workflow (expected #31)
 
