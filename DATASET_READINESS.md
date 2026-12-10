@@ -149,7 +149,7 @@ This project record is not legal advice.
 | Approved class mapping | Complete and versioned |
 | Corrected class conversion | Executed and reviewed 2026-12-05 |
 | Source metadata and grouping inspection | Executed/reviewed; no grouping fields found; README split references require resolution |
-| Deterministic split manifests | Blocked; none generated pending official pool membership and label-semantics decision |
+| Deterministic split manifests | PR #29 implementation complete; fresh Colab generation and output review pending |
 | Visual QA | Notebook 05 executed; sampled output reviewed 2026-12-06 |
 | Model training authorization | Not granted by this data-readiness record |
 
@@ -175,6 +175,6 @@ This verifies filename membership only. It does not verify image decoding, group
 
 Notebook 06 is **COMPLETED / CLOSED (PASS)**. Its environment, dependency, source provenance, architecture and synthetic forward stages passed in the fresh 2026-12-08 Colab run. The YOLOX-S checkpoint remains blocked pending separate weight-license clarification; no checkpoint was downloaded. No real-data batch or training was performed.
 
-### Selected internal split policy for future manifest implementation
+### Implemented internal split policy (Colab generation pending)
 
-The selected planning policy is 80% train (88,000), 10% validation (11,000) and 10% internal test (11,000), split by image using deterministic multi-label stratification based on presence of car, motorcycle, bus and truck; retain negative images; seed 42. Keep the separate 27,743-image official test pool untouched. If camera/sequence/temporal grouping metadata is found before manifest generation, prefer group-aware splitting. This is an internal project split, not an official benchmark split. Manifest generation remains a separately approved task. The existing `configs/data/mio_tcd_split_policy.json` currently describes a different hash-based assignment; reconcile that configuration only within the approved manifest-implementation work, not in this documentation-only update.
+The implemented policy in `configs/data/mio_tcd_split_policy.json` v2.0.0 is 80% train (88,000), 10% validation (11,000) and 10% internal test (11,000), split by image using deterministic multi-label stratification based on presence of car, motorcycle, bus and truck; retain negative images; seed 42. Keep the separate 27,743-image official test pool untouched. Notebook 04 rechecks grouping metadata and stops if camera/sequence/temporal identifiers are discovered. This is an internal project split, not an official benchmark split. PR #29 adds the implementation and tests; fresh Colab generation and output review remain pending.
