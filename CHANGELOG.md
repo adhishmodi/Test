@@ -1,3 +1,11 @@
+## 2026-12-10 — PR #29 deterministic MIO-TCD split manifests
+- Replaced the historical hash-based split config with the owner-approved 80/10/10 policy: 88,000 train, 11,000 validation and 11,000 internal test images; seed 42.
+- Added deterministic multi-label image-presence allocation for car, motorcycle, bus and truck, preserving every negative image and enforcing exact partition sizes.
+- Added manifest validation for complete unique image membership, duplicate paths, dataset-relative paths, unknown classes, count drift and deterministic reruns.
+- Added per-split image/class/object summaries and source/config/manifest SHA-256 provenance.
+- Updated Notebook 04 to recheck grouping metadata and the 110,000-image labelled pool before generating manifests; reviewed README split references no longer block the resolved policy.
+- Added unit tests and updated current-state documentation. No Colab execution, actual manifest generation, dataset upload, training, checkpoint download or model evaluation occurred.
+
 # Changelog
 
 ## 2026-12-06 — Notebook 04 blocker correction and Notebook 05 output review

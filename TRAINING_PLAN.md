@@ -4,7 +4,7 @@
 |---|---|
 | Project | Intelligent Traffic Monitoring System |
 | Phase | P5 — Dataset Research and Model Baseline |
-| Status | Notebooks 01–06 executed/reviewed; Notebook 06 completed and closed PASS on 2026-12-08. Exact 110,000-ID membership audit passed. Checkpoint weight license remains unresolved; no training or split manifests created |
+| Status | Notebooks 01–06 executed/reviewed; Notebook 06 completed and closed PASS on 2026-12-08. PR #29 implements split-manifest generation; Colab execution and manifest review remain pending. Checkpoint weight license remains unresolved; no training performed |
 | Active dataset | MIO-TCD Localization |
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
@@ -20,7 +20,7 @@
 5. Execute Notebook 01 and review its report and annotation preview. **Completed 2026-12-03.**
 6. Execute Notebook 02 and review the full source inventory and annotation/image audit. **Completed; output reviewed 2026-12-05.**
 7. Execute corrected Notebook 03 and review mapping, conversion, portable paths and row accounting. **Completed; latest output with final guard assertions reviewed 2026-12-05.**
-8. Execute Notebook 04's source metadata review. **Executed; output ZIP reviewed 2026-12-05 and independently rechecked by Z.ai on 2026-12-06.** No grouping-column candidates or README grouping mentions were found; README references to the predefined train/test pools and submission files triggered the safe block. The reviewed files indicate that `gt_train.csv` supplies labels for the 110,000-image training pool (351,549 annotation rows), while the 27,743-image test pool has no public ground truth in the inspected package. `your_result_train.csv` (220,360 rows) and `your_result_test.csv` (55,529 rows) are prediction-format templates, not labels. No manifests were generated. The exact mapping of all 110,000 labelled IDs to files in the expected training directory remains to be formally verified.
+8. Execute Notebook 04 with the PR #29 implementation. The prior metadata review found no grouping identifiers; Notebook 06 subsequently verified exact membership of all 110,000 labelled IDs against 110,000 expected training files. Notebook 04 rechecks grouping metadata and pool count, then creates deterministic 88,000 / 11,000 / 11,000 train/validation/internal-test manifests using four-class image-presence stratification (seed 42). It preserves negative images and excludes the separate 27,743-image official test pool. **PR #29 adds the implementation; a fresh Colab run and output ZIP review are still required.**
 9. Execute Notebook 05 visual QA independently on the labelled `gt_train.csv` pool. **Executed; output ZIP and visual evidence independently reviewed by Z.ai on 2026-12-06.** The reviewed report contains 12 sampled images, 33 target objects across all four target classes, and a maximum XYXY↔XYWH round-trip reconstruction error of approximately 1.1e-13 pixels. The sample QA passed; it is not a full manual review of every image.
 10. **Notebook 06 completed 2026-12-08.** PRs #23, #24 and #25 are merged. Fresh Colab run passed runtime/dependencies/source provenance/YOLOX-S architecture/synthetic forward. Exact membership audit passed: 110,000 unique labelled IDs matched 110,000 expected training files, with zero missing/unexpected/duplicate/case-collision stems. Z.ai independently reviewed the ZIP and all 18 checksum entries passed. Checkpoint download/load remains BLOCKED pending separate weight-license clarification. No real batch, training, parameter updates or split-manifest generation occurred.
 11. Run baseline training/evaluation in Notebook 07 only after a separate approved implementation batch and successful data/model/license gates.
@@ -34,7 +34,7 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | [01 — Dataset validation](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/01_mio_tcd_dataset_validation.ipynb) | Initial source inspection, annotation counts, image references, sampled checks and visual preview | Executed; output reviewed |
 | [02 — Source inventory and full audit](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/02_mio_tcd_annotation_preprocessing.ipynb) | Full annotation/image resolution, decode, dimensions, bounds, duplicate and invalid-row audit | Executed; full output reviewed 2026-12-05 |
 | [03 — Class mapping and conversion](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/03_mio_tcd_class_mapping_conversion.ipynb) | Apply canonical mapping config; convert valid mapped annotations to normalized xywh; export diagnostics | Corrected; final guard additions executed and latest output reviewed 2026-12-05 |
-| [04 — Metadata review and deterministic split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Inspect source metadata and official split references before any internal split | Executed; output reviewed 2026-12-05 and independently rechecked 2026-12-06; no manifests; exact split semantics and image membership unresolved |
+| [04 — Approved multi-label split manifests](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/04_mio_tcd_split_manifests.ipynb) | Recheck grouping metadata and generate exact 80/10/10 internal manifests | PR #29 implementation added; Colab execution/output review pending |
 | [05 — Visual QA and export](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/05_mio_tcd_visual_qa.ipynb) | Compare source XYXY boxes with normalized XYWH round-trip overlays on deterministic class-balanced samples | Executed; output and visual evidence reviewed 2026-12-06; split-independent; sampled QA passed |
 | [06 — Detector environment and YOLOX-S smoke test](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/06_yolox_detector_smoke_test.ipynb) | Runtime, source, architecture, synthetic inference, checkpoint gate and exact membership audit | **COMPLETED / CLOSED — PASS (2026-12-08).** Checkpoint weights remain blocked; no real batch/training. |
 | 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Not authorized; separate approval required |
@@ -80,7 +80,7 @@ P5.3 does not train a detector, select a final model, benchmark mAP, implement t
 - Do not silently clip or repair invalid boxes.
 - The internal 80/10/10 policy is not an official benchmark split.
 - Inspect camera/sequence/temporal metadata before selecting image-level versus group-aware splitting.
-- Do not create split manifests or decide the split strategy as part of Notebook 06.
+- Notebook 04 implements the approved 80/10/10 multi-label split policy; execute and review its output before any adapter/training work.
 
 ## 6. Model baseline — pending revalidation
 
@@ -124,18 +124,18 @@ These results apply to the supplied dataset snapshot. Keep full derived labels a
 
 ## 9. Current status and next action
 
-**Current status:** Notebook 06 is completed and closed PASS (2026-12-08); PRs #23, #24 and #25 are merged. The fresh Colab synthetic smoke test and exact 110,000-ID filename membership audit passed, with Z.ai review reported PASS. The membership audit read zero image bytes and created no manifests. The official YOLOX-S checkpoint remains blocked by unresolved separate weight-license terms; no checkpoint was downloaded. No real labelled batch, training, optimizer update or split-manifest generation occurred. See [Notebook 06 execution reconciliation](docs/NOTEBOOK_06_EXECUTION_RECONCILIATION.md). **Next action:** complete the separately approved Notebook 07 prerequisites and obtain owner approval before split generation, adapter implementation, checkpoint acquisition or training.
+**Current status:** Notebook 06 is completed and closed PASS (2026-12-08); PRs #23, #24 and #25 are merged. Its exact 110,000-ID filename membership audit passed. PR #29 adds the approved split-manifest utility, policy v2.0.0, tests and Notebook 04 integration; **actual Colab manifest generation and output review are pending**. The official YOLOX-S checkpoint remains blocked by unresolved separate weight-license terms; no checkpoint was downloaded. No real labelled batch, training or optimizer update occurred. See [Notebook 06 execution reconciliation](docs/NOTEBOOK_06_EXECUTION_RECONCILIATION.md) and [PR #29 split implementation notes](docs/NOTEBOOK_07_SPLIT_MANIFEST_IMPLEMENTATION.md). **Next action:** run Notebook 04 in Colab, review its output ZIP, then proceed to PR #30 only after the manifests are accepted.
 
 
 ## Notebook 06 final disposition — 2026-12-08
 
 Notebook 06 is closed. Its successful scope is environment/dependency verification, pinned YOLOX source provenance, architecture initialization, synthetic inference and exact labelled-image filename membership. The checkpoint and real-data batch gates remain blocked/not run, respectively; this does not invalidate the completed smoke-test scope. The 27,743-image official test pool remains untouched. No split manifests have been generated. Notebook 07 planning may proceed, but training implementation/execution requires separate owner approval and a checkpoint strategy that respects the unresolved weight-license gate.
 
-### Selected internal split policy for Notebook 07 planning
+### Implemented internal split policy (Colab generation pending)
 
 - Train / validation / internal test: 80% / 10% / 10% (88,000 / 11,000 / 11,000 images, based on the 110,000-image labelled pool).
 - Split at image level using deterministic multi-label stratification by presence of car, motorcycle, bus and truck; preserve negative images.
 - Seed: 42.
 - Keep the separate 27,743-image official test pool untouched; it has no public ground truth in the inspected package.
 - If camera/sequence/temporal grouping metadata is discovered before manifest generation, prefer group-aware splitting to reduce leakage risk.
-- This is an internal project policy, not an official MIO-TCD benchmark split. Do not generate manifests until the implementation is separately approved. Reconcile `configs/data/mio_tcd_split_policy.json` with this selected policy as part of that approved implementation; the existing config must not silently override this decision.
+- This is an internal project policy, not an official MIO-TCD benchmark split. PR #29 reconciles `configs/data/mio_tcd_split_policy.json` and implements manifest generation. Do not treat manifests as accepted until a fresh Colab run and output review pass.
