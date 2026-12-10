@@ -96,8 +96,8 @@ This document turns the remaining work from the Notebook 07 plan into reviewable
 ## Shared workflow and agent responsibilities
 
 - **ChatGPT:** coordinate architecture, inspect repository state, implement only the approved scope, add tests and prepare PRs.
-- **Gemini:** independently review technical feasibility, YOLOX/data adapter correctness, T4 execution and notebook clarity; report evidence and concrete findings.
-- **Z.ai:** independently audit correctness, leakage, ignored-box behavior, metrics, recovery and artifact/security boundaries.
+- **Google AI Studio (Gemini):** frontend/UI specialist for explicitly assigned work under frontend/**. It is not responsible for ML technical review, YOLOX correctness, dataset adapters or training/evaluation review.
+- **Z.ai:** independent technical auditor; review correctness, leakage, ignored-box behavior, metrics, recovery and artifact/security boundaries.
 - **Owner:** approves each work package, reviews all PRs and performs merges. No agent merges.
 
 Each PR must state what it does not do, list tests/evidence, link prerequisite PRs, and stop at its own acceptance boundary. Do not combine all four packages into one large implementation PR.
