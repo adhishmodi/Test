@@ -64,6 +64,9 @@ def build_split_manifest(
             raise ValueError(f"Image path must be dataset-relative: {image_path}")
         if image_id in records:
             raise ValueError(f"Duplicate image_id: {image_id}")
+        unknown_count_fields = {key[:-6] for key in source if key.endswith("_count")} - set(classes) - {"source_annotation", "invalid_annotation", "target_object"}
+        if unknown_count_fields:
+            raise ValueError(f"Unknown target class count fields: {sorted(unknown_count_fields)}")
         item = {"image_id": image_id, "image_path": image_path}
         for class_name in classes:
             count = source.get(f"{class_name}_count", 0)
