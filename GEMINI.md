@@ -1,4 +1,4 @@
-# Google AI Studio / Gemini — Project Role Instructions
+# Google AI Studio — Project Role Instructions
 
 ## Role
 
