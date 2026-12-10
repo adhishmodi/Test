@@ -276,7 +276,7 @@ Notebook 07 is ready for review when:
 - Prepare scoped PRs only after owner approval.
 - Do not merge or start training.
 
-### Google AI Studio (Gemini) — frontend/UI specialist
+### Google AI Studio — frontend/UI specialist
 Own only explicitly assigned frontend/UI tasks, primarily under frontend/**. Implement UI work against approved API/data contracts and return the changed paths, screenshots or checks, and integration notes. Google AI Studio is not the project's ML technical reviewer and is not assigned to review YOLOX, dataset adapters, loss functions, training or evaluation. No frontend task is part of PR #30.
 
 ### Z.ai — independent auditor
