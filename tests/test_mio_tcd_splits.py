@@ -82,11 +82,17 @@ class SplitManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "seed must be an integer"):
             build_split_manifest(fixture_records(), {**POLICY, "seed": "42"}, CLASSES)
 
-    def test_unknown_class_not_possible_without_canonical_class_list(self):
+    def test_unknown_target_class_count_rejected(self):
         records = fixture_records()
         records[0]["pedestrian_count"] = 1
-        rows, _ = build_split_manifest(records, POLICY, CLASSES)
-        self.assertNotIn("pedestrian_count", rows[0])
+        with self.assertRaisesRegex(ValueError, "Unknown target class"):
+            build_split_manifest(records, POLICY, CLASSES)
+
+    def test_duplicate_paths_rejected(self):
+        records = fixture_records()
+        records[1]["image_path"] = records[0]["image_path"]
+        with self.assertRaisesRegex(ValueError, "Duplicate image_path"):
+            build_split_manifest(records, POLICY, CLASSES)
 
     def test_provenance_hashes_and_portable_outputs(self):
         rows, summary = build_split_manifest(fixture_records(), POLICY, CLASSES)
