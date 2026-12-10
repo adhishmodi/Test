@@ -81,13 +81,15 @@ class AdapterTests(unittest.TestCase):
         np.testing.assert_allclose(sample["targets"][0, 1:], [20, 20, 20, 20])
         np.testing.assert_allclose(sample["ignore_boxes"], [[40, 10, 60, 30]])
 
-    @unittest.skipIf(_torch is None, "PyTorch is not installed in lightweight CI")
-    def test_zero_target_image_is_kept_and_collates(self):
-        dataset = self.dataset()
-        sample = dataset[1]
+    def test_zero_target_image_is_kept(self):
+        sample = self.dataset()[1]
         self.assertEqual(sample["targets"].shape, (0, 5))
         np.testing.assert_allclose(sample["ignore_boxes"], [[20, 10, 40, 30]])
-        batch = dataset.collate_fn([sample])
+
+    @unittest.skipIf(_torch is None, "PyTorch is not installed in lightweight CI")
+    def test_zero_target_batch_collates(self):
+        sample = self.dataset()[1]
+        batch = self.dataset().collate_fn([sample])
         self.assertEqual(tuple(batch["targets"].shape), (1, 1, 5))
         self.assertEqual(int(batch["targets"].count_nonzero()), 0)
 
