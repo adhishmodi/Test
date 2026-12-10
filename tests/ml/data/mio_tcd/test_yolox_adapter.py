@@ -3,6 +3,11 @@ import csv
 import json
 import tempfile
 import unittest
+
+try:
+    import torch as _torch
+except ImportError:  # Lightweight CI may omit the ML framework.
+    _torch = None
 from pathlib import Path
 
 import numpy as np
@@ -128,6 +133,7 @@ class AdapterTests(unittest.TestCase):
             self.dataset()
 
 
+@unittest.skipIf(_torch is None, "PyTorch is not installed in lightweight CI")
 class IgnoreLossTests(unittest.TestCase):
     def test_anchor_centres_strictly_inside_boxes_are_masked(self):
         import torch
