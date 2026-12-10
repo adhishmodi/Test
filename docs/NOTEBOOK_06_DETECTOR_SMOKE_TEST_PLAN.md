@@ -1,6 +1,6 @@
 # Notebook 06 — Detector Environment and YOLOX-S Smoke Test Plan
 
-> **Status: APPROVED PLAN — PR #23 merged; corrective PR #24 pending review after Z.ai audit; Colab execution not yet performed**  
+> **Current status: COMPLETED / CLOSED — PASS (2026-12-08).** Earlier implementation snapshots below are retained as chronological history and are superseded by the final execution/closure record and [execution reconciliation](NOTEBOOK_06_EXECUTION_RECONCILIATION.md).  
 > **Project:** Intelligent Traffic Monitoring System (ML Project 2)  
 > **Repository:** https://github.com/adhishmodi/Test  
 > **Plan baseline:** `main` at `c0771e0f1bd140fd53975b7460ce3ad0671bf558` (2026-12-06)  
@@ -31,11 +31,11 @@ Notebook 05 sampled visual QA passed: 12 images, 33 target objects covering all 
 
 ### Mandatory unresolved data gate
 
-The 110,000 labelled image IDs must be formally proven to map **exactly** to the expected image files in the intended `train/` directory (or the precise source-defined labelled directory). Existing aggregate counts and prior resolution results do not replace this exact membership comparison. Until the owner has reviewed and approved a report proving the membership and the official split semantics, Notebook 06 must not read actual labelled batches. Part A and synthetic Part B can proceed independently.
+The exact filename-membership gate was subsequently completed on 2026-12-08: 110,000 unique labelled IDs matched 110,000 expected training files with zero missing, unexpected, duplicate or case-colliding stems. The audit read zero image bytes and generated no manifests. This closes the membership-check scope only; it does not authorize labelled-batch loading, split generation or training. See [execution reconciliation](NOTEBOOK_06_EXECUTION_RECONCILIATION.md).
 
 ### Documentation reconciliation required
 
-The status in `TRAINING_PLAN.md` and `DATASET_READINESS.md` must not imply that Notebook 04 created manifests. Notebook 06 planning should be linked from the root README, notebook index and training plan. Preserve the current distinction between sampled Notebook 05 QA and full-corpus validation. No split policy is selected by this plan.
+At the time this plan was drafted, these documentation links/statuses required reconciliation. The final 2026-12-08 closure record now supersedes that earlier requirement. Preserve the distinction between sampled Notebook 05 QA and the Notebook 06 filename-membership audit; neither is a split-leakage proof.
 
 ## 2. Purpose, scope and prerequisites
 
@@ -338,14 +338,7 @@ The approved plan document itself should be committed through a separate documen
 
 ## 14. Approval and next action
 
-**Plan status: APPROVED by project owner on 2026-12-06.** The owner subsequently approved Notebook 06 implementation; PR #23 was merged. That approval did not authorize checkpoint download, Colab execution by agents, labelled-data access, training, split creation or deployment. The owner remains responsible for Colab execution and PR merges.
-
-Next sequence:
-1. Owner reviews and merges corrective PR #24.
-2. Owner runs Notebook 06 in Colab and shares the private review ZIP.
-3. Z.ai independently audits the exact merged notebook commit and ZIP; ChatGPT reconciles findings.
-4. Resolve any further findings before accepting Notebook 06.
-5. Plan Notebook 07 only as a separate approval.
+**Historical approval and handoff:** the owner approved Notebook 06 implementation on 2026-12-06. PRs #23, #24 and #25 were subsequently merged; the owner ran the notebook in Colab and Z.ai independently reviewed the evidence. Notebook 06 is now closed PASS as recorded in the final 2026-12-08 closure section and [execution reconciliation](NOTEBOOK_06_EXECUTION_RECONCILIATION.md). These historical instructions are retained for audit history only; they are not current next steps.
 
 ---
 *Last updated: 2026-12-06.*

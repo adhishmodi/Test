@@ -15,7 +15,9 @@ All notebooks in this directory are designed to open directly from GitHub in Goo
 | 07 — Baseline training and evaluation | Train/evaluate the approved detector baseline and export measured artifacts | Not authorized; separate approval required |
 
 **Notebook 06 implementation:** [06_yolox_detector_smoke_test.ipynb](colab/06_yolox_detector_smoke_test.ipynb)  
-**Notebook 06 detailed plan:** [docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md](../docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md)
+**Notebook 06 detailed plan:** [docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md](../docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md)  
+**Notebook 06 execution reconciliation:** [docs/NOTEBOOK_06_EXECUTION_RECONCILIATION.md](../docs/NOTEBOOK_06_EXECUTION_RECONCILIATION.md)  
+**Notebook 07 follow-up PR briefs:** [docs/NOTEBOOK_07_FOLLOWUP_PR_BRIEFS.md](../docs/NOTEBOOK_07_FOLLOWUP_PR_BRIEFS.md)
 
 Detector environment verification and baseline training are later steps documented in TRAINING_PLAN.md. They are not part of P5.3.
 
