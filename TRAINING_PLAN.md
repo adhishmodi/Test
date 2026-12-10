@@ -9,7 +9,7 @@
 | Dataset host | Kaggle |
 | Execution environment | Google Colab |
 | Code and documentation | GitHub: adhishmodi/Test |
-| Initial detector baseline | YOLOX-S source pinned; Colab compatibility not yet run; separate checkpoint-weight license blocked pending clarification |
+| Initial detector baseline | YOLOX-S source pinned; Notebook 06 Colab environment/synthetic smoke test passed; separate checkpoint-weight license remains blocked pending clarification |
 
 ## 1. Current execution workflow
 
@@ -39,7 +39,7 @@ Colab runtimes are temporary. After a reset, download the dataset again. GPU ava
 | [06 — Detector environment and YOLOX-S smoke test](https://colab.research.google.com/github/adhishmodi/Test/blob/main/notebooks/colab/06_yolox_detector_smoke_test.ipynb) | Runtime, source, architecture, synthetic inference, checkpoint gate and exact membership audit | **COMPLETED / CLOSED — PASS (2026-12-08).** Checkpoint weights remain blocked; no real batch/training. |
 | 07 — Baseline training and evaluation | Train and evaluate a reproducible baseline, export measured artifacts | Not authorized; separate approval required |
 
-Detailed Notebook 06 design, dependency candidates, checkpoint/license gate, cell structure, artifacts and Z.ai handoff are in [docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md](docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md).
+Detailed Notebook 06 design and chronological implementation history are in [docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md](docs/NOTEBOOK_06_DETECTOR_SMOKE_TEST_PLAN.md); the authoritative closure evidence is summarized in [docs/NOTEBOOK_06_EXECUTION_RECONCILIATION.md](docs/NOTEBOOK_06_EXECUTION_RECONCILIATION.md). Notebook 07 follow-up work packages are outlined in [docs/NOTEBOOK_07_FOLLOWUP_PR_BRIEFS.md](docs/NOTEBOOK_07_FOLLOWUP_PR_BRIEFS.md).
 
 Before any future notebook is created, inspect this plan, notebooks/README.md, the active phase plan, adjacent notebooks, source metadata and supporting utilities/tests. Define its purpose and prerequisites in documentation first.
 
@@ -124,7 +124,7 @@ These results apply to the supplied dataset snapshot. Keep full derived labels a
 
 ## 9. Current status and next action
 
-**Next action:** review and merge corrective PR #24, then run Notebook 06 in Colab and share its private review ZIP with Z.ai and ChatGPT. Before any real labelled-batch test, produce and obtain owner approval for the exact 110,000-ID-to-training-files membership report. Do not begin detector training or create internal manifests until the split policy is explicitly approved.
+**Current status:** Notebook 06 is completed and closed PASS (2026-12-08); PRs #23, #24 and #25 are merged. The fresh Colab synthetic smoke test and exact 110,000-ID filename membership audit passed, with Z.ai review reported PASS. The membership audit read zero image bytes and created no manifests. The official YOLOX-S checkpoint remains blocked by unresolved separate weight-license terms; no checkpoint was downloaded. No real labelled batch, training, optimizer update or split-manifest generation occurred. See [Notebook 06 execution reconciliation](docs/NOTEBOOK_06_EXECUTION_RECONCILIATION.md). **Next action:** complete the separately approved Notebook 07 prerequisites and obtain owner approval before split generation, adapter implementation, checkpoint acquisition or training.
 
 
 ## Notebook 06 final disposition — 2026-12-08
