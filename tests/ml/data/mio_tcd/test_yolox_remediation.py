@@ -132,28 +132,28 @@ class SmokeSampleSelectionTests(unittest.TestCase):
 class PinnedYOLOXLossTests(unittest.TestCase):
     @staticmethod
     def make_head():
-        head=IgnoreAwareYOLOXHead(num_classes=4,width=0.0625,strides=[8],
-                                  in_channels=[256],act="silu",depthwise=False)
-        def assign(batch_idx,num_gt,total_num_anchors,gt_boxes,gt_classes,*args,**kwargs):
-            fg=torch.zeros(total_num_anchors,dtype=torch.bool); fg[0]=True
-            return gt_classes[:1].long(),fg,torch.tensor([0.7]),torch.tensor([0]),1
-        head.get_assignments=assign
-        return head
+        # Use the real pinned YOLOX assigner; anchor 1 should be the sole positive.
+        return IgnoreAwareYOLOXHead(num_classes=4,width=0.0625,strides=[8],
+                                    in_channels=[256],act="silu",depthwise=False)
     def test_only_negative_objectness_changes_and_criterion_is_restored(self):
         head=self.make_head(); imgs=torch.zeros((1,3,24,24))
-        labels=torch.tensor([[[1.,12.,4.,8.,8.]]]); outputs=torch.zeros((1,3,9)); outputs[:,:,0]=12.; outputs[:,:,1]=4.; outputs[:,:,2]=8.; outputs[:,:,3]=8.; outputs.requires_grad_()
+        labels=torch.tensor([[[1.,12.,4.,8.,8.]]]); outputs=torch.zeros((1,3,9))
+        outputs[0,0,:4]=torch.tensor([4.,4.,1.,1.])
+        outputs[0,1,:4]=torch.tensor([12.,4.,8.,8.])
+        outputs[0,2,:4]=torch.tensor([20.,4.,1.,1.])
+        outputs.requires_grad_()
         x=[torch.tensor([[0.,1.,2.]])]; y=[torch.tensor([[0.,0.,0.]])]
         strides=[torch.tensor([[8.,8.,8.]])]; original=head.bcewithlog_loss
         baseline=head.get_losses(imgs,x,y,strides,labels,outputs,[],outputs.dtype)
-        head.set_ignore_boxes([torch.tensor([[3.,0.,13.,8.]])])
+        head.set_ignore_boxes([torch.tensor([[3.,0.,5.,8.]])])
         masked=head.get_losses(imgs,x,y,strides,labels,outputs,[],outputs.dtype)
         self.assertIs(head.bcewithlog_loss,original); self.assertIsNone(head._ignore_boxes)
         self.assertLess(float(masked[2]),float(baseline[2]))
         self.assertAlmostEqual(float(masked[1]),float(baseline[1]),places=6)
         self.assertAlmostEqual(float(masked[3]),float(baseline[3]),places=6)
         masked[0].backward()
-        self.assertNotEqual(float(outputs.grad[0,0,4]),0.)
-        self.assertEqual(float(outputs.grad[0,1,4]),0.)
+        self.assertEqual(float(outputs.grad[0,0,4]),0.)
+        self.assertNotEqual(float(outputs.grad[0,1,4]),0.)
     def test_criterion_restored_when_upstream_loss_raises(self):
         head=self.make_head()
         head.get_assignments=lambda *a,**k: (_ for _ in ()).throw(ValueError("forced failure"))
