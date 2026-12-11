@@ -70,6 +70,25 @@ def resolve_image(
     return stem_matches[0] if len(stem_matches) == 1 else None
 
 
+def annotation_validation_reasons(coords, width, height, *, parse_error=None, duplicate=False):
+    """Canonical row validity rules shared by Notebook 04 audit and YOLOX adapter."""
+    reasons = [parse_error] if parse_error else []
+    if not parse_error and coords is not None and len(coords) == 4:
+        if all(isinstance(value, (int, float)) for value in coords):
+            if not all(math.isfinite(value) for value in coords):
+                reasons.append("non_finite_coordinate")
+            else:
+                xmin, ymin, xmax, ymax = coords
+                if xmax <= xmin or ymax <= ymin:
+                    reasons.append("zero_or_negative_area")
+                if width is not None and height is not None:
+                    if xmin < 0 or ymin < 0 or xmax > width or ymax > height:
+                        reasons.append("out_of_bounds")
+    if duplicate:
+        reasons.append("duplicate_annotation")
+    return sorted(set(reasons))
+
+
 def audit_annotations(records: Iterable[dict], image_root: str | Path) -> tuple[list[dict], dict]:
     """Audit every annotation and every referenced image.
 
@@ -117,21 +136,13 @@ def audit_annotations(records: Iterable[dict], image_root: str | Path) -> tuple[
         elif image_id in decode_errors:
             reasons.append("image_decode_error")
         coords = [item.get(key) for key in COLUMNS[2:]]
-        if len(coords) == 4 and all(isinstance(value, (int, float)) for value in coords):
-            if not all(math.isfinite(value) for value in coords):
-                reasons.append("non_finite_coordinate")
-            else:
-                xmin, ymin, xmax, ymax = coords
-                if xmax <= xmin or ymax <= ymin:
-                    reasons.append("zero_or_negative_area")
-                size = dimensions.get(image_id)
-                if size:
-                    width, height = size
-                    if xmin < 0 or ymin < 0 or xmax > width or ymax > height:
-                        reasons.append("out_of_bounds")
+        size = dimensions.get(image_id)
+        width, height = size if size else (None, None)
         duplicate_key = tuple(str(item.get(key, "")) for key in COLUMNS)
-        if duplicate_key in seen:
-            reasons.append("duplicate_annotation")
+        reasons.extend(annotation_validation_reasons(
+            coords, width, height, parse_error=item.get("parse_error"),
+            duplicate=duplicate_key in seen,
+        ))
         seen.add(duplicate_key)
         size = dimensions.get(image_id)
         item.update({
