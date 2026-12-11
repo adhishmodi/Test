@@ -157,6 +157,12 @@ def attach_ignore_aware_yolox_s_head(model, exp):
         num_classes=4, width=width, strides=list(original.strides),
         in_channels=channels, act=str(act), depthwise=bool(depthwise),
     )
+    model.head.use_l1 = original.use_l1
+    model.head.decode_in_inference = original.decode_in_inference
+    # Match the pinned YOLOX experiment's model-wide BatchNorm initialization.
+    for module in model.head.modules():
+        if isinstance(module, torch.nn.BatchNorm2d):
+            module.eps, module.momentum = 1e-3, 0.03
     model.head.initialize_biases(1e-2)
     return model
 
