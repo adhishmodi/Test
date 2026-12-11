@@ -38,8 +38,11 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install Pillow opencv-python-headless==4.11.0.86 loguru tabulate tqdm thop ninja pycocotools
-      - name: Install pinned YOLOX source
-        run: python -m pip install --no-build-isolation "git+https://github.com/Megvii-BaseDetection/YOLOX.git@e1052df71842031413f6030723c3607b839c80ce"
+      - name: Check out pinned YOLOX source without building optional C++ extensions
+        run: |
+          git clone --filter=blob:none https://github.com/Megvii-BaseDetection/YOLOX.git yolox-source
+          git -C yolox-source checkout e1052df71842031413f6030723c3607b839c80ce
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/yolox-source:$PYTHONPATH" >> "$GITHUB_ENV"
       - name: Assert CPU PyTorch and YOLOX are available
         run: python -c "import torch, yolox; assert torch.version.cuda is None; print(torch.__version__, yolox.__file__)"
       - name: Run complete MIO-TCD adapter and YOLOX tests (no skips allowed)
