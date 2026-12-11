@@ -65,3 +65,14 @@ The helper selects a small real batch containing a positive target and ignored r
 - Checkpoint licensing remains blocked; this PR does not download or use weights.
 
 No tracking, counting, density, congestion, accuracy, FPS or real-time claim is made.
+
+
+## PR #30 remediation notes
+
+- **D1:** Dedicated CPU PyTorch + pinned YOLOX CI job ensures tensor-dependent tests execute rather than skip.
+- **D2:** Fail-closed interception verifies the pinned YOLOX objectness BCE and four-class classification BCE calls both occur exactly once; only negative objectness entries are masked. The original criterion and temporary ignore state are restored in `finally`.
+- **D3:** Replacement-head channels, width, activation and depthwise mode are derived from the actual model/experiment and validated against stem/stride metadata; a YOLOX-S parameter-count regression test is included.
+- **D4:** Notebook 04 audit and adapter share row-invalidity rules. Adapter reconciliation counts all invalid rows, including ignored-source-class rows.
+- **S1–S4:** Added tests for multi-level anchor grids, strict box boundaries, tiny boxes, downscaled target/ignore geometry and deterministic positive/ignored smoke-sample selection.
+
+Pinned YOLOX integration CI uses synthetic tensors only. It does not run the real dataset batch, download checkpoints, update parameters or train. The owner-approved Colab real-batch backward smoke remains separate.
