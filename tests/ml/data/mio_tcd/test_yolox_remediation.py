@@ -73,7 +73,7 @@ class ManifestReconciliationTests(unittest.TestCase):
             "00000001,car,10,10,30,30\n00000001,car,10,10,30,30\n"
             "00000001,pedestrian,40,10,60,30\n00000002,bicycle,20,10,40,30\n"
             "00000003,motorcycle,10,5,25,25\n")
-        self.manifest.write_text(self.manifest.read_text().replace(",1,0,0,1,3,0,2,True,train",",2,0,0,2,3,1,2,True,train"))
+        self.manifest.write_text(self.manifest.read_text().replace(",1,0,0,1,3,0,2,True,train",",1,0,0,0,3,1,1,True,train"))
         _,summary=audit_annotations(load_annotations(self.annotations),self.root)
         sample=self.dataset()[0]
         self.assertEqual(summary["reason_counts"]["duplicate_annotation"],1)
@@ -93,7 +93,7 @@ class AnchorMaskEdgeTests(unittest.TestCase):
             [torch.tensor([[0.,1.]]),torch.tensor([[0.]])],
             [torch.tensor([[0.,0.]]),torch.tensor([[0.]])],
             [torch.tensor([[8.,8.]]),torch.tensor([[16.]])],
-            [torch.tensor([[3.,0.,13.,8.]]),torch.tensor([[15.,0.,17.,16.]])])
+            [torch.tensor([[3.,0.,13.,8.]]),torch.tensor([[7.,0.,9.,16.]])])
         self.assertEqual(mask.tolist(),[[True,True,False],[False,False,True]])
     def test_tiny_box_without_anchor_centres_masks_nothing(self):
         mask=build_anchor_ignore_mask([torch.tensor([[0.]])],[torch.tensor([[0.]])],
@@ -139,7 +139,7 @@ class PinnedYOLOXLossTests(unittest.TestCase):
         return head
     def test_only_negative_objectness_changes_and_criterion_is_restored(self):
         head=self.make_head(); imgs=torch.zeros((1,3,24,24))
-        labels=torch.tensor([[[1.,12.,4.,8.,8.]]]); outputs=torch.zeros((1,3,9),requires_grad=True)
+        labels=torch.tensor([[[1.,12.,4.,8.,8.]]]); outputs=torch.zeros((1,3,9)); outputs[:,:,0]=12.; outputs[:,:,1]=4.; outputs[:,:,2]=8.; outputs[:,:,3]=8.; outputs.requires_grad_()
         x=[torch.tensor([[0.,1.,2.]])]; y=[torch.tensor([[0.,0.,0.]])]
         strides=[torch.tensor([[8.,8.,8.]])]; original=head.bcewithlog_loss
         baseline=head.get_losses(imgs,x,y,strides,labels,outputs,[],outputs.dtype)
