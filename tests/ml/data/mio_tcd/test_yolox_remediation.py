@@ -155,9 +155,9 @@ class PinnedYOLOXLossTests(unittest.TestCase):
         self.assertEqual(float(outputs.grad[0,1,4]),0.)
     def test_criterion_restored_when_upstream_loss_raises(self):
         head=self.make_head()
-        head.get_assignments=lambda *a,**k: (_ for _ in ()).throw(RuntimeError("forced failure"))
+        head.get_assignments=lambda *a,**k: (_ for _ in ()).throw(ValueError("forced failure"))
         original=head.bcewithlog_loss; head.set_ignore_boxes([torch.tensor([[3.,0.,13.,8.]])])
-        with self.assertRaisesRegex(RuntimeError,"forced failure"):
+        with self.assertRaisesRegex(ValueError,"forced failure"):
             head.get_losses(torch.zeros((1,3,24,24)),[torch.tensor([[0.,1.,2.]])],
                 [torch.tensor([[0.,0.,0.]])],[torch.tensor([[8.,8.,8.]])],
                 torch.tensor([[[1.,12.,4.,8.,8.]]]),torch.zeros((1,3,9)),[],torch.float32)
