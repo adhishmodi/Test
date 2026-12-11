@@ -103,7 +103,21 @@ def _load_annotations(path, known_ids: set[str], allowed_classes: set[str]):
                 coords, parse_error = tuple(float(v) for v in raw), None
             except ValueError:
                 coords, parse_error = None, "non_numeric_coordinate"
-            duplicate_key = tuple([image_id, source_class, *raw])
+            # Match audit.load_annotations exactly: coordinates parsed before
+            # duplicate detection are stringified as floats; values after the
+            # first parse failure remain their original strings.
+            duplicate_coordinates = []
+            parse_failed = False
+            for value in raw:
+                if parse_failed:
+                    duplicate_coordinates.append(value)
+                    continue
+                try:
+                    duplicate_coordinates.append(str(float(value)))
+                except ValueError:
+                    duplicate_coordinates.append(value)
+                    parse_failed = True
+            duplicate_key = tuple([image_id, source_class, *duplicate_coordinates])
             duplicate = duplicate_key in seen_rows
             seen_rows.add(duplicate_key)
             grouped[image_id].append({
