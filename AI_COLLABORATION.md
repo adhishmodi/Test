@@ -6,7 +6,7 @@
 **Project owner:** Adhish  
 **Technical lead:** ChatGPT  
 **Independent reviewer:** Z.ai  
-**Frontend specialist:** Google AI Studio (Gemini)
+**Frontend specialist:** Google AI Studio
 
 ## 1. Purpose
 

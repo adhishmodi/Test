@@ -49,7 +49,7 @@ This document turns the remaining work from the Notebook 07 plan into reviewable
 - Finite, shape-valid targets and deterministic loader smoke tests.
 - No absolute paths, credentials, raw media or full derived labels committed.
 
-**Blocked until:** split policy/manifests are accepted and the ignored-annotation decision is approved.
+**Prerequisite status (2026-12-10):** Notebook 04 split outputs were generated and reviewed; artifact hashes, 110,000 unique IDs and 88,000/11,000/11,000 counts passed. The ignored-source-class policy is implemented in PR #30 as negative objectness-loss masking. GitHub Actions passed on 2026-12-10; independent Z.ai audit and owner review remain pending.
 
 ## PR C — Notebook 07 training and evaluation workflow (expected #31)
 
@@ -96,8 +96,8 @@ This document turns the remaining work from the Notebook 07 plan into reviewable
 ## Shared workflow and agent responsibilities
 
 - **ChatGPT:** coordinate architecture, inspect repository state, implement only the approved scope, add tests and prepare PRs.
-- **Gemini:** independently review technical feasibility, YOLOX/data adapter correctness, T4 execution and notebook clarity; report evidence and concrete findings.
-- **Z.ai:** independently audit correctness, leakage, ignored-box behavior, metrics, recovery and artifact/security boundaries.
+- **Google AI Studio:** frontend/UI specialist for explicitly assigned work under frontend/**. It is not responsible for ML technical review, YOLOX correctness, dataset adapters or training/evaluation review.
+- **Z.ai:** independent technical auditor; review correctness, leakage, ignored-box behavior, metrics, recovery and artifact/security boundaries.
 - **Owner:** approves each work package, reviews all PRs and performs merges. No agent merges.
 
 Each PR must state what it does not do, list tests/evidence, link prerequisite PRs, and stop at its own acceptance boundary. Do not combine all four packages into one large implementation PR.
