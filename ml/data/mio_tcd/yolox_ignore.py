@@ -1,33 +1,35 @@
-"""Ignore-region masking for the pinned YOLOX-S loss implementation."""
+"""Fail-closed ignored-region masking for the pinned YOLOX-S loss."""
 from __future__ import annotations
 
 YOLOX_SOURCE_COMMIT = "e1052df71842031413f6030723c3607b839c80ce"
-
 try:
     import torch
 except ImportError:  # pragma: no cover
     torch = None
-
 try:
     from yolox.models.yolo_head import YOLOXHead as _YOLOXHead
-except ImportError:  # Unit tests can run without installing upstream YOLOX.
+except ImportError:
     _YOLOXHead = None
 
 
 def build_anchor_ignore_mask(x_shifts, y_shifts, expanded_strides, ignore_boxes):
-    """Build [batch, anchors] mask using YOLOX's exact anchor-centre geometry."""
+    """Build [batch, anchors] mask from YOLOX anchor-centre geometry."""
     if torch is None:
         raise RuntimeError("PyTorch is required for ignore-region masking")
-    if not (len(x_shifts) == len(y_shifts) == len(expanded_strides)):
-        raise ValueError("YOLOX shift/stride level counts must match")
-    x, y, strides = (
-        torch.cat(values, dim=1)
-        for values in (x_shifts, y_shifts, expanded_strides)
-    )
-    if x.shape != y.shape or x.shape != strides.shape:
-        raise ValueError("YOLOX shifts and strides must have matching shapes")
-    cx, cy = (x + 0.5) * strides, (y + 0.5) * strides
-    mask = torch.zeros((len(ignore_boxes), x.shape[1]), dtype=torch.bool, device=x.device)
+    if not x_shifts or not (len(x_shifts) == len(y_shifts) == len(expanded_strides)):
+        raise ValueError("YOLOX shift/stride level counts must match and be non-empty")
+    xs, ys, ss = [], [], []
+    for x, y, stride in zip(x_shifts, y_shifts, expanded_strides):
+        if x.ndim != 2 or y.ndim != 2 or stride.ndim != 2:
+            raise ValueError("YOLOX shift/stride tensors must be rank two")
+        if x.shape != y.shape or x.shape != stride.shape or x.shape[0] != 1:
+            raise ValueError("YOLOX shifts and strides must have matching [1, anchors] shapes")
+        xs.append(x); ys.append(y); ss.append(stride)
+    if not ignore_boxes:
+        raise ValueError("One ignore-box collection is required per batch image")
+    x, y, stride = torch.cat(xs, 1)[0], torch.cat(ys, 1)[0], torch.cat(ss, 1)[0]
+    cx, cy = (x + 0.5) * stride, (y + 0.5) * stride
+    mask = torch.zeros((len(ignore_boxes), x.numel()), dtype=torch.bool, device=x.device)
     for batch_index, boxes in enumerate(ignore_boxes):
         boxes = torch.as_tensor(boxes, dtype=cx.dtype, device=x.device).reshape(-1, 4)
         if not boxes.numel():
@@ -37,93 +39,101 @@ def build_anchor_ignore_mask(x_shifts, y_shifts, expanded_strides, ignore_boxes)
         x1, y1, x2, y2 = boxes.unbind(1)
         if not bool(((x2 > x1) & (y2 > y1)).all().item()):
             raise ValueError("Ignore boxes must have positive width and height")
-        inside = (
-            (cx[0].unsqueeze(0) > x1.unsqueeze(1))
-            & (cx[0].unsqueeze(0) < x2.unsqueeze(1))
-            & (cy[0].unsqueeze(0) > y1.unsqueeze(1))
-            & (cy[0].unsqueeze(0) < y2.unsqueeze(1))
-        )
-        mask[batch_index] = inside.any(dim=0)
+        inside = ((cx[None, :] > x1[:, None]) & (cx[None, :] < x2[:, None])
+                  & (cy[None, :] > y1[:, None]) & (cy[None, :] < y2[:, None]))
+        mask[batch_index] = inside.any(0)
     return mask
 
 
 class _IgnoreMaskedBCE(torch.nn.Module if torch is not None else object):
-    """Zero only negative objectness BCE entries at ignored anchor centres."""
-
+    """Mask only the first, pinned-YOLOX objectness BCE invocation."""
     def __init__(self, criterion, ignore_mask):
         if torch is not None:
             super().__init__()
-        self.criterion = criterion
-        self.ignore_mask = ignore_mask
+        self.criterion, self.ignore_mask = criterion, ignore_mask
+        self.calls = self.objectness_calls = 0
 
     def forward(self, inputs, targets):
-        losses = self.criterion(inputs, targets)
-        # YOLOX objectness is [B*A, 1]; foreground classification is [Nfg, C].
-        if inputs.ndim == 2 and inputs.shape[1] == 1 and inputs.shape[0] == self.ignore_mask.numel():
+        self.calls += 1
+        if inputs.ndim != 2 or inputs.shape != targets.shape:
+            raise RuntimeError("Pinned YOLOX BCE received an unexpected tensor shape")
+        if self.calls == 1:
+            expected = (self.ignore_mask.numel(), 1)
+            if tuple(inputs.shape) != expected:
+                raise RuntimeError(f"Fail-closed: expected objectness BCE {expected}, got {tuple(inputs.shape)}")
+            self.objectness_calls += 1
+            losses = self.criterion(inputs, targets)
             ignored_negative = self.ignore_mask.reshape(-1, 1) & targets.eq(0)
-            losses = losses.masked_fill(ignored_negative, 0.0)
-        return losses
+            return losses.masked_fill(ignored_negative, 0.0)
+        if self.calls == 2:
+            if inputs.shape[1] != 4:
+                raise RuntimeError("Fail-closed: expected four-class foreground classification BCE")
+            return self.criterion(inputs, targets)
+        raise RuntimeError("Fail-closed: unexpected extra YOLOX BCE invocation")
 
 
 if _YOLOXHead is not None:
     class IgnoreAwareYOLOXHead(_YOLOXHead):
-        """Pinned YOLOXHead with ignored regions excluded from negative obj loss."""
-
+        """Pinned YOLOXHead with ignored regions excluded from negative objectness."""
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             self._ignore_boxes = None
-
         def set_ignore_boxes(self, boxes):
             self._ignore_boxes = list(boxes)
-
         def clear_ignore_boxes(self):
             self._ignore_boxes = None
-
         def get_losses(self, imgs, x_shifts, y_shifts, expanded_strides,
                        labels, outputs, origin_preds, dtype):
             boxes = self._ignore_boxes
             if boxes is None:
-                return super().get_losses(
-                    imgs, x_shifts, y_shifts, expanded_strides,
-                    labels, outputs, origin_preds, dtype,
-                )
+                return super().get_losses(imgs, x_shifts, y_shifts, expanded_strides,
+                                          labels, outputs, origin_preds, dtype)
             if len(boxes) != outputs.shape[0]:
                 raise ValueError("One ignore-box collection is required per batch image")
             mask = build_anchor_ignore_mask(x_shifts, y_shifts, expanded_strides, boxes)
             original = self.bcewithlog_loss
-            self.bcewithlog_loss = _IgnoreMaskedBCE(original, mask)
+            wrapper = _IgnoreMaskedBCE(original, mask)
+            self.bcewithlog_loss = wrapper
             try:
-                return super().get_losses(
-                    imgs, x_shifts, y_shifts, expanded_strides,
-                    labels, outputs, origin_preds, dtype,
-                )
+                losses = super().get_losses(imgs, x_shifts, y_shifts, expanded_strides,
+                                            labels, outputs, origin_preds, dtype)
+                if wrapper.calls != 2 or wrapper.objectness_calls != 1:
+                    raise RuntimeError("Pinned YOLOX loss path did not invoke objectness and classification BCE exactly once")
+                return losses
             finally:
                 self.bcewithlog_loss = original
                 self.clear_ignore_boxes()
 else:
-    class IgnoreAwareYOLOXHead:  # pragma: no cover
+    class IgnoreAwareYOLOXHead:
         def __init__(self, *args, **kwargs):
-            raise RuntimeError(
-                "Clone YOLOX at pinned commit " + YOLOX_SOURCE_COMMIT
-            )
+            raise RuntimeError("Clone YOLOX at pinned commit " + YOLOX_SOURCE_COMMIT)
 
 
 def attach_ignore_aware_yolox_s_head(model, exp):
-    """Replace the 4-class YOLOX-S head after setting exp.num_classes=4."""
-    if _YOLOXHead is None:
-        raise RuntimeError("YOLOX is unavailable; use commit " + YOLOX_SOURCE_COMMIT)
-    original = getattr(model, "head", None)
+    """Derive head architecture from the actual backbone and experiment."""
+    if _YOLOXHead is None or torch is None:
+        raise RuntimeError("YOLOX and PyTorch are required; use commit " + YOLOX_SOURCE_COMMIT)
+    original, backbone = getattr(model, "head", None), getattr(model, "backbone", None)
     if not isinstance(original, _YOLOXHead):
         raise TypeError("model.head must be the pinned YOLOXHead")
+    channels = getattr(backbone, "in_channels", None)
+    width, act = getattr(exp, "width", None), getattr(exp, "act", None)
+    depthwise = getattr(exp, "depthwise", None)
+    if channels is None or width is None or act is None or depthwise is None:
+        raise ValueError("Cannot derive YOLOX head architecture from backbone/experiment metadata")
+    channels, width = list(channels), float(width)
+    if not channels or width <= 0 or len(channels) != len(original.stems) or len(channels) != len(original.strides):
+        raise ValueError("YOLOX backbone channels, head stems and strides do not align")
     if int(exp.num_classes) != 4 or int(original.num_classes) != 4:
         raise ValueError("Set exp.num_classes=4 before exp.get_model()")
+    for i, (base_channels, stem) in enumerate(zip(channels, original.stems)):
+        conv = getattr(stem, "conv", None)
+        if conv is None or int(conv.in_channels) != int(int(base_channels) * width):
+            raise ValueError(f"Unsupported YOLOX stem architecture at level {i}")
     model.head = IgnoreAwareYOLOXHead(
-        num_classes=4, width=float(exp.width), strides=list(original.strides),
-        in_channels=[256, 512, 1024], act="silu", depthwise=False,
+        num_classes=4, width=width, strides=list(original.strides),
+        in_channels=channels, act=str(act), depthwise=bool(depthwise),
     )
-    for module in model.head.modules():
-        if isinstance(module, torch.nn.BatchNorm2d):
-            module.eps, module.momentum = 1e-3, 0.03
     model.head.initialize_biases(1e-2)
     return model
 
@@ -139,17 +149,14 @@ def forward_with_ignore_regions(model, images, targets, ignore_boxes):
         head.clear_ignore_boxes()
 
 
-def run_backward_smoke(model, dataset, device="cpu", batch_size=2):
-    """Run one real-data forward/loss/backward smoke; no optimizer step."""
-    if torch is None:
-        raise RuntimeError("PyTorch is required")
+def select_smoke_samples(dataset, batch_size=2, max_scan=512):
+    """Select distinct samples containing both a positive target and ignored box."""
     if batch_size < 2 or len(dataset) < batch_size:
         raise ValueError("batch_size must be at least two and fit the selected split")
-    positive = ignored = None
-    cached = {}
-    for index in range(min(len(dataset), 512)):
+    cached, positive, ignored = [], None, None
+    for index in range(min(len(dataset), max_scan)):
         sample = dataset[index]
-        cached[index] = sample
+        cached.append(sample)
         if positive is None and len(sample["targets"]):
             positive = sample
         if ignored is None and len(sample["ignore_boxes"]):
@@ -158,18 +165,24 @@ def run_backward_smoke(model, dataset, device="cpu", batch_size=2):
             break
     if positive is None or ignored is None:
         raise ValueError("Could not find both a positive and ignored-region sample")
-    samples = [positive]
-    if ignored is not positive:
-        samples.append(ignored)
-    for index in range(min(len(dataset), 512)):
-        if len(samples) >= batch_size:
+    selected = [positive]
+    if ignored["image_id"] != positive["image_id"]:
+        selected.append(ignored)
+    for sample in cached:
+        if len(selected) >= batch_size:
             break
-        sample = cached.get(index) or dataset[index]
-        if all(sample["image_id"] != item["image_id"] for item in samples):
-            samples.append(sample)
-    if len(samples) < batch_size:
+        if all(sample["image_id"] != item["image_id"] for item in selected):
+            selected.append(sample)
+    if len(selected) < batch_size:
         raise ValueError("Could not collect enough distinct smoke-test samples")
-    samples = samples[:batch_size]
+    return selected[:batch_size]
+
+
+def run_backward_smoke(model, dataset, device="cpu", batch_size=2):
+    """Run one real-data forward/loss/backward smoke; no optimizer step."""
+    if torch is None:
+        raise RuntimeError("PyTorch is required")
+    samples = select_smoke_samples(dataset, batch_size=batch_size)
     batch = dataset.collate_fn(samples)
     images, targets = batch["images"].to(device), batch["targets"].to(device)
     boxes = [item.to(device) for item in batch["ignore_boxes"]]
@@ -183,23 +196,15 @@ def run_backward_smoke(model, dataset, device="cpu", batch_size=2):
     if not grads or not all(bool(torch.isfinite(g).all().item()) for g in grads):
         raise AssertionError("YOLOX backward produced missing or non-finite gradients")
     report = {
-        "status": "PASS",
-        "batch_size": int(images.shape[0]),
-        "image_tensor_shape": list(images.shape),
-        "target_tensor_shape": list(targets.shape),
+        "status": "PASS", "batch_size": int(images.shape[0]),
+        "image_tensor_shape": list(images.shape), "target_tensor_shape": list(targets.shape),
         "image_ids": [s["image_id"] for s in samples],
         "target_object_counts": [len(s["targets"]) for s in samples],
         "ignored_box_counts": [len(s["ignore_boxes"]) for s in samples],
-        "loss_components": [
-            float(v.detach().cpu()) if hasattr(v, "detach") else float(v)
-            for v in losses[:5]
-        ],
-        "foreground_ratio": float(losses[5]),
-        "gradient_tensors": len(grads),
-        "optimizer_steps": 0,
-        "parameter_updates": False,
-        "checkpoint_downloaded": False,
-        "training_performed": False,
+        "loss_components": [float(v.detach().cpu()) if hasattr(v, "detach") else float(v) for v in losses[:5]],
+        "foreground_ratio": float(losses[5]), "gradient_tensors": len(grads),
+        "optimizer_steps": 0, "parameter_updates": False,
+        "checkpoint_downloaded": False, "training_performed": False,
     }
     model.zero_grad(set_to_none=True)
     return report
