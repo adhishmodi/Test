@@ -169,7 +169,8 @@ class IgnoreLossTests(unittest.TestCase):
         losses.sum().backward()
         self.assertEqual(float(logits.grad[0]), 0.0)
         self.assertNotEqual(float(logits.grad[1]), 0.0)
-        positive = wrapper(torch.zeros((2, 1)), torch.tensor([[1.0], [0.0]]))
+        positive_wrapper = _IgnoreMaskedBCE(criterion, torch.tensor([[True, False]]))
+        positive = positive_wrapper(torch.zeros((2, 1)), torch.tensor([[1.0], [0.0]]))
         self.assertGreater(float(positive[0]), 0.0)
 
     def test_classification_bce_is_unchanged(self):
@@ -178,6 +179,8 @@ class IgnoreLossTests(unittest.TestCase):
             torch.nn.BCEWithLogitsLoss(reduction="none"),
             torch.tensor([[True, False]]),
         )
+        # The pinned loss calls objectness BCE before foreground classification.
+        wrapper(torch.zeros((2, 1)), torch.zeros((2, 1)))
         losses = wrapper(torch.zeros((1, 4)), torch.ones((1, 4)))
         self.assertTrue(bool(torch.all(losses > 0).item()))
 
