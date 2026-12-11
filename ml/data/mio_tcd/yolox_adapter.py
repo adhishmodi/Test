@@ -12,6 +12,8 @@ from typing import Mapping, Sequence
 import cv2
 import numpy as np
 
+from .audit import annotation_validation_reasons
+
 SOURCE_COLUMNS = ("image_id", "class", "xmin", "ymin", "xmax", "ymax")
 SPLITS = ("train", "validation", "internal_test")
 DEFAULT_MEAN = (0.485, 0.456, 0.406)
@@ -79,6 +81,7 @@ def _load_manifest(path: str | Path, split: str) -> list[dict]:
 
 def _load_annotations(path, known_ids: set[str], allowed_classes: set[str]):
     grouped = defaultdict(list)
+    seen_rows = set()
     with Path(path).open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.reader(handle)
         first = next(reader, None)
@@ -97,10 +100,16 @@ def _load_annotations(path, known_ids: set[str], allowed_classes: set[str]):
             if image_id not in known_ids:
                 continue
             try:
-                coords = tuple(float(v) for v in raw)
+                coords, parse_error = tuple(float(v) for v in raw), None
             except ValueError:
-                coords = None
-            grouped[image_id].append({"class": source_class, "coords": coords})
+                coords, parse_error = None, "non_numeric_coordinate"
+            duplicate_key = tuple([image_id, source_class, *raw])
+            duplicate = duplicate_key in seen_rows
+            seen_rows.add(duplicate_key)
+            grouped[image_id].append({
+                "class": source_class, "coords": coords,
+                "parse_error": parse_error, "duplicate": duplicate,
+            })
     missing = known_ids - set(grouped)
     if missing:
         raise ValueError(f"Manifest images missing source annotations: {sorted(missing)[:5]}")
@@ -176,18 +185,17 @@ class MioTCDYOLOXDataset:
         image = np.ascontiguousarray(image.transpose(2, 0, 1), dtype=np.float32)
 
         targets, ignored = [], []
-        invalid_mapped = invalid_rows = ignored_rows = 0
+        invalid_rows = ignored_rows = 0
         annotations = self.annotations[record["image_id"]]
         for annotation in annotations:
             coords = annotation["coords"]
-            valid = coords is not None and all(math.isfinite(v) for v in coords)
-            if valid:
-                x1, y1, x2, y2 = coords
-                valid = x2 > x1 and y2 > y1 and x1 >= 0 and y1 >= 0 and x2 <= width and y2 <= height
+            reasons = annotation_validation_reasons(
+                coords, width, height, parse_error=annotation.get("parse_error"),
+                duplicate=annotation.get("duplicate", False),
+            )
             target_class = self.source_to_target[annotation["class"]]
-            if not valid:
+            if reasons:
                 invalid_rows += 1
-                invalid_mapped += target_class is not None
                 continue
             x1, y1, x2, y2 = (v * ratio for v in coords)
             if target_class is None:
@@ -199,8 +207,11 @@ class MioTCDYOLOXDataset:
 
         if len(annotations) != record["source_annotation_count"]:
             raise ValueError(f"Source annotation count mismatch for {record['image_id']}")
-        if invalid_mapped != record["invalid_annotation_count"]:
-            raise ValueError(f"Invalid mapped annotation count mismatch for {record['image_id']}")
+        if invalid_rows != record["invalid_annotation_count"]:
+            raise ValueError(
+                f"Invalid annotation count mismatch for {record['image_id']}: "
+                f"manifest={record['invalid_annotation_count']} adapter={invalid_rows}"
+            )
         counts = {name: 0 for name in self.classes}
         for target in targets:
             counts[self.classes[int(target[0])]] += 1
