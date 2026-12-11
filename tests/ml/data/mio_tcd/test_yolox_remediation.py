@@ -168,6 +168,11 @@ class PinnedYOLOXLossTests(unittest.TestCase):
         model=attach_ignore_aware_yolox_s_head(model,exp)
         self.assertEqual(model.head.num_classes,4)
         self.assertEqual(sum(p.numel() for p in model.head.parameters()),before)
+        self.assertEqual(model.head.use_l1,False)
+        self.assertTrue(all(
+            module.eps == 1e-3 and module.momentum == 0.03
+            for module in model.head.modules() if isinstance(module,torch.nn.BatchNorm2d)
+        ))
 
 
 if __name__=="__main__": unittest.main()
