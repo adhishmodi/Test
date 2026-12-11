@@ -118,7 +118,8 @@ class SmokeSampleSelectionTests(unittest.TestCase):
         self.assertEqual([s["image_id"] for s in select_smoke_samples(Dataset(),3)],expected)
         self.assertEqual([s["image_id"] for s in select_smoke_samples(Dataset(),3)],expected)
     def test_requires_both_sample_types(self):
-        samples=[{"image_id":"a","targets":[1],"ignore_boxes":[]}]
+        samples=[{"image_id":"a","targets":[1],"ignore_boxes":[]},
+                 {"image_id":"b","targets":[],"ignore_boxes":[]}]
         class Dataset:
             def __len__(self): return len(samples)
             def __getitem__(self,i): return samples[i]
