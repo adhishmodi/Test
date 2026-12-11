@@ -1,5 +1,6 @@
 """Regression tests for PR #30 remediation findings and edge cases."""
 import unittest, tempfile, csv, json
+from types import SimpleNamespace
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -173,6 +174,12 @@ class PinnedYOLOXLossTests(unittest.TestCase):
             module.eps == 1e-3 and module.momentum == 0.03
             for module in model.head.modules() if isinstance(module,torch.nn.BatchNorm2d)
         ))
+    def test_unsupported_model_metadata_is_rejected(self):
+        exp=get_exp(None,"yolox-s"); exp.num_classes=4
+        head=YOLOXHead(num_classes=4,width=0.5,in_channels=[256,512,1024])
+        model=SimpleNamespace(head=head,backbone=SimpleNamespace())
+        with self.assertRaisesRegex(ValueError,"channels/width"):
+            attach_ignore_aware_yolox_s_head(model,exp)
 
 
 if __name__=="__main__": unittest.main()
