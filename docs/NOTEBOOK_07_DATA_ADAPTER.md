@@ -76,3 +76,13 @@ No tracking, counting, density, congestion, accuracy, FPS or real-time claim is 
 - **S1–S4:** Added tests for multi-level anchor grids, strict box boundaries, tiny boxes, downscaled target/ignore geometry and deterministic positive/ignored smoke-sample selection.
 
 Pinned YOLOX integration CI uses synthetic tensors only. It does not run the real dataset batch, download checkpoints, update parameters or train. The owner-approved Colab real-batch backward smoke remains separate.
+
+
+### CI verification
+
+On 2026-12-11, the PR #30 remediation workflow completed successfully against code head `a84549117f64449f7f82184fb5edfa24bb05eadf`:
+
+- Lightweight job: passed.
+- CPU integration job: **36 tests passed, zero skipped**.
+- Integration environment: PyTorch 2.6.0 CPU and YOLOX source commit `e1052df71842031413f6030723c3607b839c80ce`.
+- The integration tests exercise the actual pinned YOLOX head/loss path with synthetic tensors and deterministic geometry. They do not use the MIO-TCD real dataset batch, download a checkpoint, perform optimizer updates or train.
