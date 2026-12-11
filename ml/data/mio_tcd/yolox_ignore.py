@@ -117,11 +117,29 @@ def attach_ignore_aware_yolox_s_head(model, exp):
     if not isinstance(original, _YOLOXHead):
         raise TypeError("model.head must be the pinned YOLOXHead")
     channels = getattr(backbone, "in_channels", None)
-    width, act = getattr(exp, "width", None), getattr(exp, "act", None)
-    depthwise = getattr(exp, "depthwise", None)
-    if channels is None or width is None or act is None or depthwise is None:
-        raise ValueError("Cannot derive YOLOX head architecture from backbone/experiment metadata")
+    width = getattr(exp, "width", None)
+    if channels is None or width is None:
+        raise ValueError("Cannot derive YOLOX channels/width from backbone/experiment metadata")
     channels, width = list(channels), float(width)
+    if not original.stems:
+        raise ValueError("YOLOX head has no feature stems")
+    def activation_name(module):
+        if isinstance(module, torch.nn.SiLU):
+            return "silu"
+        if isinstance(module, torch.nn.ReLU):
+            return "relu"
+        if isinstance(module, torch.nn.LeakyReLU):
+            return "lrelu"
+        raise ValueError(f"Unsupported YOLOX activation module: {type(module).__name__}")
+    stem_activation = activation_name(original.stems[0].act)
+    first_cls_block = original.cls_convs[0][0]
+    depthwise = hasattr(first_cls_block, "dconv") and hasattr(first_cls_block, "pconv")
+    cls_activation_module = (
+        first_cls_block.dconv.act if depthwise else first_cls_block.act
+    )
+    act = activation_name(cls_activation_module)
+    if stem_activation != act:
+        raise ValueError("YOLOX stem and head activation configurations differ")
     if not channels or width <= 0 or len(channels) != len(original.stems) or len(channels) != len(original.strides):
         raise ValueError("YOLOX backbone channels, head stems and strides do not align")
     if int(exp.num_classes) != 4 or int(original.num_classes) != 4:
@@ -130,6 +148,11 @@ def attach_ignore_aware_yolox_s_head(model, exp):
         conv = getattr(stem, "conv", None)
         if conv is None or int(conv.in_channels) != int(int(base_channels) * width):
             raise ValueError(f"Unsupported YOLOX stem architecture at level {i}")
+        block = original.cls_convs[i][0]
+        block_depthwise = hasattr(block, "dconv") and hasattr(block, "pconv")
+        block_act = block.dconv.act if block_depthwise else block.act
+        if block_depthwise != depthwise or activation_name(block_act) != act:
+            raise ValueError(f"Inconsistent YOLOX head configuration at feature level {i}")
     model.head = IgnoreAwareYOLOXHead(
         num_classes=4, width=width, strides=list(original.strides),
         in_channels=channels, act=str(act), depthwise=bool(depthwise),
