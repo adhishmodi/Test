@@ -184,7 +184,7 @@ def select_smoke_samples(dataset, batch_size=2, max_scan=512):
             positive = sample
         if ignored is None and len(sample["ignore_boxes"]):
             ignored = sample
-        if positive is not None and ignored is not None:
+        if positive is not None and ignored is not None and len(cached) >= batch_size:
             break
     if positive is None or ignored is None:
         raise ValueError("Could not find both a positive and ignored-region sample")
